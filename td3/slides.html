@@ -109,7 +109,6 @@ footer.deck{max-width:1280px;margin:0 auto;color:#444;font-size:12px;padding:0 1
     <li><b>Not a wrong answer: refused access.</b> qwen C16&ndash;C20, first attempt HTTP&nbsp;429 (Groq limit of 1,000 output tokens per minute): no SQL, no token (empty, not 0), retried once.</li>
    </ul>
    <p class="src">kit-td1/model-question-comparison-en.csv, column <code>explanation</code> &middot; reports/td1.md &sect;Observed causes &middot; td3/traces-day-model.csv, column <code>sql</code> of C18, C19</p>
-   <div class="note">The public index does not predict our batch: qwen has the highest (33.7) and gets 15/20; 120b (11.6) is the only TD&nbsp;1 model with 20/20. One batch of 20 questions: an observation, not a ranking.</div>
   </div>
  </div>
 </section>
@@ -133,7 +132,6 @@ footer.deck{max-width:1280px;margin:0 auto;color:#444;font-size:12px;padding:0 1
     <li>TD&nbsp;2 panel abstains on 4 questions, 3-of-5 on 5: no value reaches k. On <b>every</b> abstention, 120b had proposed the reference value: the vote did not lack the answer, it lacked agreement.</li>
     <li>An abstention shows no figure: the question goes to an analyst (5 USD in our use case), never an invented value.</li>
     <li>3-of-5 is not safer than 2-of-3 here: it loses C02 and C08, gains C19 and keeps C09 wrong. With the day model, ling joins 120b where 20b is wrong (C02, C08, C11) and is outvoted where it is wrong (C18, C19): 20 / 0 / 0, <b>on this batch</b>, with a panel chosen after seeing the results.</li>
-    <li>One HTTP&nbsp;429 is enough to move a decision: with qwen's refused first attempt kept, C16 becomes an abstention (reports/td2.md &sect;1.4).</li>
    </ul>
   </div>
   <div class="side">
@@ -176,7 +174,7 @@ footer.deck{max-width:1280px;margin:0 auto;color:#444;font-size:12px;padding:0 1
    </div>
    <h2>The routing rule for this use</h2>
    <ol class="rule">
-    <li>Every family (F1, F2, F2b, F3, combined) &rarr; <b>gpt-oss-120b</b>.</li>
+    <li>Every family (F1, F2, F2b, F3, combined) &rarr; <b>gpt-oss-120b</b>: 20 of 20 right in TD&nbsp;1, the only model with 4 of 4 on F2 (C02, C08, C09, C11).</li>
     <li><b>Check</b>, no LLM, 0 token: <b>guard on 0</b> (a 0 needs an empty <code>COUNT(*)</code> of the target population: blocks C09, C10) and, on age questions, the age window <b>recomputed in Python</b> from the CSV files; values differ &rarr; rejected.</li>
     <li>Rejected figure or 120b unavailable &rarr; <b>abstention</b>: an analyst answers (5&nbsp;USD). No fallback model.</li>
    </ol>
@@ -204,7 +202,6 @@ footer.deck{max-width:1280px;margin:0 auto;color:#444;font-size:12px;padding:0 1
      <span>more than 20b alone at its observed rate (7.5002); intervals overlap (20b 5.2% to 36.0%). So 120b holds only <i>with</i> the check.</span>
     </div>
    </div>
-   <p class="small">Calls only, for 48,000 requests a year (kit-td1/methode-cout-en.md): 48,000 &times; 0.00037835 &asymp; <b>18 USD a year</b> of API equivalent, TD&nbsp;1 tokens at the prices of the day. Analyst time comes on top, not measured.</p>
    <p class="src"><code>python td3/analysis.py</code> &rarr; td3/analysis.md (tipping point, interval, upper bound)</p>
   </div>
   <div class="side limits">
@@ -218,7 +215,7 @@ footer.deck{max-width:1280px;margin:0 auto;color:#444;font-size:12px;padding:0 1
     <li><b>One model, one provider.</b> If 120b is withdrawn, every question goes to an analyst (modified case, step 5).</li>
     <li><b>Real spend 0 only because of free plans.</b> A company pays the API equivalent; caching, discounts and human work are outside it.</li>
     <li><b>Simulator assumptions</b> (TD&nbsp;2 routing outputs, <i>synthetic</i>): availability simulated, Groq reset 15&nbsp;min, paid 120b = a fictional 1,000&nbsp;in / 500&nbsp;out envelope (0.00045&nbsp;USD/request, old price), cohere's 50 requests/day not modelled.</li>
-    <li><b>Not covered:</b> the payout use (needs a human review). In production, with no reference: each week, draw answers from real traffic, verify them by exact query or by a person, report the rate with its 95&nbsp;% interval.</li>
+    <li><b>Not covered:</b> the payout use (needs a human review), and production, where a new question has no reference.</li>
    </ul>
    <p class="src">td3/analysis.md &sect;limits &middot; td3/decision.md &sect;5 &middot; reports/td2.md &sect;3.3, &sect;3.5</p>
   </div>

@@ -14,7 +14,11 @@
 | [`decision_costs.py`](decision_costs.py), [`decision-costs.csv`](decision-costs.csv) | Recomputes the total cost per question of step 2 from `configuration-table.csv` | step 2 |
 | [`slides.html`](slides.html), [`slides.pdf`](slides.pdf) | **The three slides**: models compared, quorum and wrong consensus, recommended configuration | slides |
 | [`build_slides.py`](build_slides.py) | Builds the slides from the traces, the configuration table and the decision costs (`python td3/build_slides.py --pdf`); stops if a figure disagrees with those files | slides |
-| Other files expected by the assignment | `analysis.md` (step 3), `review-A.md`, `review-B.md`, `review-C.md` (step 4), `modified-case.md` (step 5), `slide3-sources.md` (step 6) | to be added |
+| [`analysis.md`](analysis.md), [`analysis.py`](analysis.py) | Tipping point, Wilson interval, limits (`python td3/analysis.py`) | step 3 |
+| [`modified-case.md`](modified-case.md), [`modified-case-table.csv`](modified-case-table.csv), [`build_modified_case.py`](build_modified_case.py) | Modified case (120b withdrawn): new table, new decision, difference line by line (`python td3/build_modified_case.py`) | step 5 |
+| [`slide3-sources.md`](slide3-sources.md) | Each figure of slide 3 with its proof and its inputs (written by `build_slides.py`) | step 6 |
+| [`oral-script.md`](oral-script.md) | Text of the oral, slide by slide (in French) | oral |
+| Other files expected by the assignment | `review-A.md`, `review-B.md`, `review-C.md` (step 4) | to be added |
 
 Source traces outside this folder: [`../kit-td1/traces-td1.csv`](../kit-td1/traces-td1.csv) (our TD 1 batch,
 105 attempts, `real`, 2026-10-21), [`../kit-td1/reference-td1.csv`](../kit-td1/reference-td1.csv) and

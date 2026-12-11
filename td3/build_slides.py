@@ -3,7 +3,7 @@
 Run from the root of the repository (Python 3.10+, standard library only, no key,
 no network call):
 
-    python td3/build_slides.py          # writes td3/slides.html
+    python td3/build_slides.py          # writes td3/slides.html and td3/slide3-sources.md
     python td3/build_slides.py --pdf    # also writes td3/slides.pdf (needs Edge or Chrome)
 
 Every figure on the slides is computed here from these files, never typed by hand:
@@ -333,7 +333,6 @@ def slide1(d):
     <li><b>Not a wrong answer: refused access.</b> qwen C16&ndash;C20, first attempt HTTP&nbsp;429 (Groq limit of 1,000 output tokens per minute): no SQL, no token (empty, not 0), retried once.</li>
    </ul>
    {src("kit-td1/model-question-comparison-en.csv, column <code>explanation</code> &middot; reports/td1.md &sect;Observed causes &middot; td3/traces-day-model.csv, column <code>sql</code> of C18, C19")}
-   <div class="note">The public index does not predict our batch: qwen has the highest (33.7) and gets 15/20; 120b (11.6) is the only TD&nbsp;1 model with 20/20. One batch of 20 questions: an observation, not a ranking.</div>
   </div>
  </div>
 </section>"""
@@ -392,7 +391,6 @@ def slide2(d):
     <li>TD&nbsp;2 panel abstains on 4 questions, 3-of-5 on 5: no value reaches k. On <b>every</b> abstention, 120b had proposed the reference value: the vote did not lack the answer, it lacked agreement.</li>
     <li>An abstention shows no figure: the question goes to an analyst (5 USD in our use case), never an invented value.</li>
     <li>3-of-5 is not safer than 2-of-3 here: it loses C02 and C08, gains C19 and keeps C09 wrong. With the day model, ling joins 120b where 20b is wrong (C02, C08, C11) and is outvoted where it is wrong (C18, C19): 20 / 0 / 0, <b>on this batch</b>, with a panel chosen after seeing the results.</li>
-    <li>One HTTP&nbsp;429 is enough to move a decision: with qwen's refused first attempt kept, C16 becomes an abstention (reports/td2.md &sect;1.4).</li>
    </ul>
   </div>
   <div class="side">
@@ -463,7 +461,7 @@ def slide3(d):
    </div>
    <h2>The routing rule for this use</h2>
    <ol class="rule">
-    <li>Every family (F1, F2, F2b, F3, combined) &rarr; <b>gpt-oss-120b</b>.</li>
+    <li>Every family (F1, F2, F2b, F3, combined) &rarr; <b>gpt-oss-120b</b>: 20 of 20 right in TD&nbsp;1, the only model with 4 of 4 on F2 (C02, C08, C09, C11).</li>
     <li><b>Check</b>, no LLM, 0 token: <b>guard on 0</b> (a 0 needs an empty <code>COUNT(*)</code> of the target population: blocks C09, C10) and, on age questions, the age window <b>recomputed in Python</b> from the CSV files; values differ &rarr; rejected.</li>
     <li>Rejected figure or 120b unavailable &rarr; <b>abstention</b>: an analyst answers ({f["A"]:.0f}&nbsp;USD). No fallback model.</li>
    </ol>
@@ -491,7 +489,6 @@ def slide3(d):
      <span>more than 20b alone at its observed rate ({f["total1"]:.4f}); intervals overlap (20b {f["lo1"]:.1%} to {f["hi1"]:.1%}). So 120b holds only <i>with</i> the check.</span>
     </div>
    </div>
-   <p class="small">Calls only, for {REQUESTS_PER_YEAR:,} requests a year (kit-td1/methode-cout-en.md): {REQUESTS_PER_YEAR:,} &times; {f["c2"]:.8f} &asymp; <b>{f["year"]:.0f} USD a year</b> of API equivalent, TD&nbsp;1 tokens at the prices of the day. Analyst time comes on top, not measured.</p>
    {src("<code>python td3/analysis.py</code> &rarr; td3/analysis.md (tipping point, interval, upper bound)")}
   </div>
   <div class="side limits">
@@ -505,7 +502,7 @@ def slide3(d):
     <li><b>One model, one provider.</b> If 120b is withdrawn, every question goes to an analyst (modified case, step 5).</li>
     <li><b>Real spend 0 only because of free plans.</b> A company pays the API equivalent; caching, discounts and human work are outside it.</li>
     <li><b>Simulator assumptions</b> (TD&nbsp;2 routing outputs, <i>synthetic</i>): availability simulated, Groq reset 15&nbsp;min, paid 120b = a fictional 1,000&nbsp;in / 500&nbsp;out envelope (0.00045&nbsp;USD/request, old price), cohere's 50 requests/day not modelled.</li>
-    <li><b>Not covered:</b> the payout use (needs a human review). In production, with no reference: each week, draw answers from real traffic, verify them by exact query or by a person, report the rate with its 95&nbsp;% interval.</li>
+    <li><b>Not covered:</b> the payout use (needs a human review), and production, where a new question has no reference.</li>
    </ul>
    {src("td3/analysis.md &sect;limits &middot; td3/decision.md &sect;5 &middot; reports/td2.md &sect;3.3, &sect;3.5")}
   </div>
@@ -610,6 +607,72 @@ Natures: real = TD&nbsp;1 traces of 2026-10-21; replay = day model, run of 2026-
 """
 
 
+def slide3_sources(d):
+    """Step 6: one line per figure of slide 3, its proof and its inputs."""
+    f, t, c = d["fig"], d["table"], d["costs"]
+    t1, t2 = t["1."], t["2."]
+    L = ["# TD 3 - Step 6: where each figure of slide 3 comes from\n",
+         "Written by `python td3/build_slides.py`, which also builds the slides: the values below are "
+         "the ones shown on slide 3 ([`slides.pdf`](slides.pdf), page 3).\n",
+         "| Figure (name, value, unit) | Proof (file and line, or command that prints it) | Inputs |",
+         "|---|---|---|"]
+
+    def row(a, b, c_):
+        L.append(f"| {a} | {b} | {c_} |")
+    row(f"Cost of an error: {f['E']:.0f} USD", "`td3/decision.md` section 2; constant `ERROR_COST` of `td3/decision_costs.py`",
+        "Assumption of pair B: 30 min of an analyst at 60 USD/h (30 USD) + a commercial gesture (20 USD)")
+    row(f"Cost of an abstention: {f['A']:.0f} USD", "`td3/decision.md` section 2; constant `ABSTENTION_COST` of `td3/decision_costs.py`",
+        "Assumption of pair B: 5 min of an analyst at 60 USD/h")
+    for r, mod, price in ((t2, "openai/gpt-oss-120b", "0.33 / 0.71"), (t1, "openai/gpt-oss-20b", "0.17 / 0.36")):
+        name = r["configuration"]
+        row(f"{name}: {r['correct']} right, {r['incorrect']} wrong, {r['abstentions']} no answer, of 20",
+            f"`kit-td1/traces-td1.csv`, cells `groq:{mod}:C01` to `C20`, column `verdict` (last attempt); "
+            f"`td3/configuration-table.csv`, line \"{name}\"; `python td3/build_configuration_table.py`",
+            "20 trace lines, one per question, compared with `kit-td1/reference-td1.csv`")
+        row(f"{name}: API equivalent {r['api_equivalent_per_question_usd_ex_tax']} USD per question",
+            f"`td3/configuration-table.csv`, line \"{name}\", column `api_equivalent_per_question_usd_ex_tax`",
+            f"{int(r['input_tokens']):,} input + {int(r['output_tokens']):,} output tokens = the 20 lines \"{name}\" of "
+            f"`td3/configuration-cost-per-call.csv`; price {price} USD per million, `td3/day-prices.csv`, line "
+            f"`groq,{mod}` (Groq Developer, 2026-12-02); total {r['api_equivalent_usd_ex_tax']} USD / 20")
+    row("Real spend: 0 USD on every line", "`td3/configuration-table.csv`, columns `actual_spend_usd_ex_tax` and `actual_spend_evidence`",
+        "Groq: `cost_native` empty in the trace, 0 from the Groq Free plan with no billing (`kit-td1/five-model-summary-en.csv`, "
+        "column `access_used`); OpenRouter `:free`: `cost_native` = 0 in the trace")
+    for k in ("1.", "5.", "6b.", "4.", "7.", "3."):
+        r, k_ = t[k], c[k]
+        row(f"{r['configuration']}: errors + abstentions {float(k_['errors_plus_abstentions_usd']):.2f} USD per question",
+            f"`td3/decision-costs.csv`, line \"{r['configuration']}\"; `python td3/decision_costs.py`",
+            f"{r['incorrect']}/20 x {f['E']:.0f} + {r['abstentions']}/20 x {f['A']:.0f}, counts of `td3/configuration-table.csv`")
+    for k in ("5.", "6b.", "4.", "7.", "3."):
+        r, k_ = t[k], c[k]
+        sub = k_["known_subtotal_per_question_usd"]
+        row(f"{r['configuration']}: API equivalent N/A, coverage {r['costed_attempts']}/{r['known_usage_attempts']}"
+            + (f", known subtotal {float(sub):.8f} USD per question" if sub != "N/A" else ""),
+            f"`td3/configuration-table.csv`, line \"{r['configuration']}\", columns `costed_attempts`, `known_usage_attempts`, "
+            "`known_subtotal_usd_ex_tax`; `td3/decision-costs.csv`, column `known_subtotal_per_question_usd`",
+            "No dated paid price of the exact same model for north, dots or the day model (`td3/day-prices.csv`); "
+            "known subtotal / 20, not the cost of the configuration")
+    row(f"Total per question of line 1: {float(c['1.']['total_per_question_usd']):.8f} USD; of line 2: {float(c['2.']['total_per_question_usd']):.8f} USD",
+        "`td3/decision-costs.csv`, column `total_per_question_usd`", "calls per question + errors part + abstentions part")
+    row(f"Tipping point: E* = {f['e_star']:.5f} USD per error",
+        "`python td3/analysis.py`, line `E* = ...`; `td3/analysis.md`, section The tipping point",
+        f"{f['c1_txt']} + 3/20 x E = {f['c2_txt']} (lines 1 and 2 of the configuration table)")
+    row(f"Our E is about {f['ratio']:,.0f} times E*", "`python td3/analysis.py`, line `use case ... times E*`", f"{f['E']:.0f} / E*")
+    row(f"Wilson 95 % interval, 0 of 20 wrong: {f['lo2']:.0%} to {f['hi2']:.1%}; 3 of 20 wrong: {f['lo1']:.1%} to {f['hi1']:.1%}",
+        "`python td3/analysis.py`, section Uncertainty; `td3/analysis.md`, section The uncertainty", "n = 20, z = 1.96")
+    row(f"Errors at the upper bound: {f['upper_err']:.2f} USD per question",
+        "`td3/analysis.md`, section The uncertainty; `python td3/analysis.py` prints the total with the calls",
+        f"{f['hi2']:.3f} x {f['E']:.0f}")
+    row("Guard on 0 blocks C09 and C10: 6 customers, 33 orders behind the 0 of C09",
+        "`reports/evidence/td2-pair-b-output.txt`; `python kit-td1/pair_b_wrong_consensus.py`; `reports/td2.md` sections 2.3 and 2.4",
+        "`kit-td1/traces-td1.csv`, cells `openrouter:cohere/north-mini-code:free:C09`, `groq:qwen/qwen3.8-27b:C09`, "
+        "`openrouter:dots-studio/dots-3-note-preview:free:C09` (value 0, reference 487980)")
+    row("TD 1 cell of the rule: 120b 4 of 4 on F2", "`kit-td1/traces-td1.csv`, cells `groq:openai/gpt-oss-120b:C02`, `C08`, `C09`, `C11`, verdict `correct`",
+        "`kit-td1/pivot-models-questions-td1.md`; `reports/td2.md` table 3.1")
+    row("Simulator assumptions: Groq reset 15 min, paid 120b 0.00045 USD per request", "`reports/td2.md` sections 3.3 and 3.5; `reports/routage-after.jsonl` (synthetic)",
+        "Envelope of 1,000 input / 500 output tokens at the price of 2026-10-21; availability simulated")
+    (TD3 / "slide3-sources.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
+
+
 def find_browser():
     candidates = [
         shutil.which("msedge"), shutil.which("chrome"), shutil.which("google-chrome"),
@@ -629,6 +692,7 @@ def find_browser():
 def main():
     d = compute()
     OUT_HTML.write_text(build_html(d), encoding="utf-8")
+    slide3_sources(d)
     f, q = d["fig"], d["quorums"]
     print(f"wrote {OUT_HTML.relative_to(ROOT)}")
     print(f"slide 1: {len(d['failed'])} failed cells of 120, all on the {len(AGE_CASES)} age questions")
