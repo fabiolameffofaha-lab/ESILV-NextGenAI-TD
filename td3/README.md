@@ -10,7 +10,9 @@
 | [`build_configuration_table.py`](build_configuration_table.py) | The file that computes the configuration table | step 1 |
 | [`configuration-table.csv`](configuration-table.csv) | **The configuration table**, one line per configuration (template `configuration-comparison-en.csv`) | step 1 |
 | [`configuration-cost-per-call.csv`](configuration-cost-per-call.csv) | One line per configuration and attempt: tokens, price, date, source, cost, trace line | step 1 |
-| Other files expected by the assignment | `decision.md` (step 2), `analysis.md` (step 3), `review-A.md`, `review-B.md`, `review-C.md` (step 4), `modified-case.md` (step 5), `slide3-sources.md` (step 6) | to be added |
+| [`decision.md`](decision.md) | Step 2: use case (figure shown to a customer), cost of an error and of an abstention, total cost per question, recommended configuration and its check | step 2 |
+| [`decision_costs.py`](decision_costs.py), [`decision-costs.csv`](decision-costs.csv) | Recomputes the total cost per question of step 2 from `configuration-table.csv` | step 2 |
+| Other files expected by the assignment | `analysis.md` (step 3), `review-A.md`, `review-B.md`, `review-C.md` (step 4), `modified-case.md` (step 5), `slide3-sources.md` (step 6) | to be added |
 
 Source traces outside this folder: [`../kit-td1/traces-td1.csv`](../kit-td1/traces-td1.csv) (our TD 1 batch,
 105 attempts, `real`, 2026-10-21), [`../kit-td1/reference-td1.csv`](../kit-td1/reference-td1.csv) and
