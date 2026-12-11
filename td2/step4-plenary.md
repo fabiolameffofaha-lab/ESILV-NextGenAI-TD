@@ -1,8 +1,8 @@
 # TD 2 - Step 4: plenary, what the three steps show together
 
-Section to merge into `reports/td2.md`. Sources: Step 1 (Pair A, `reports/td2-vote-decisions.jsonl`),
-Step 2 (Pair B, `reports/td2-step2-pair-b.md`), Step 3 (Pair C, `reports/td2-step3-pair-c.md`).
-All figures come from the stored TD 1 traces (`kit-td1/traces-td1.csv`, last attempt of each model);
+Section to merge into `reports/td2.md`. Sources: Step 1 (Pair A, `td2/A-quorum/td2-vote-decisions.jsonl`),
+Step 2 (Pair B, `td2/B-consensus/README.md`), Step 3 (Pair C, `td2/C-routing/README.md`).
+All figures come from the stored TD 1 traces (`td1/traces-td1.csv`, last attempt of each model);
 no new network call. Twenty questions support a batch-specific hypothesis, not a general error rate.
 
 ## 1. Our wrong consensus (presented in plenary)

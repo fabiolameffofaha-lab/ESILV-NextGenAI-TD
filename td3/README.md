@@ -20,9 +20,9 @@
 | [`oral-script.md`](oral-script.md) | Text of the oral, slide by slide (in French) | oral |
 | Other files expected by the assignment | `review-A.md`, `review-B.md`, `review-C.md` (step 4) | to be added |
 
-Source traces outside this folder: [`../kit-td1/traces-td1.csv`](../kit-td1/traces-td1.csv) (our TD 1 batch,
-105 attempts, `real`, 2026-10-21), [`../kit-td1/reference-td1.csv`](../kit-td1/reference-td1.csv) and
-[`../reports/td2-vote-decisions.jsonl`](../reports/td2-vote-decisions.jsonl) (cross-check of the vote).
+Source traces outside this folder: [`../td1/traces-td1.csv`](../td1/traces-td1.csv) (our TD 1 batch,
+105 attempts, `real`, 2026-10-21), [`../td1/reference-td1.csv`](../td1/reference-td1.csv) and
+[`../td2/A-quorum/td2-vote-decisions.jsonl`](../td2/A-quorum/td2-vote-decisions.jsonl) (cross-check of the vote).
 
 ## Rebuild the table
 
@@ -76,7 +76,7 @@ dated paid price (north, dots, day model), and must not be projected as the full
 ### One call computed by hand
 
 Question **C01**, model **`openai/gpt-oss-120b`** (Groq), trace line `groq:openai/gpt-oss-120b:C01`, attempt 1,
-in `kit-td1/traces-td1.csv` (2026-10-21, HTTP 200, verdict correct).
+in `td1/traces-td1.csv` (2026-10-21, HTTP 200, verdict correct).
 
 - Input tokens: `tokens_prompt` = **638**.
 - Output tokens: `tokens_completion` = **102**. The 20 `tokens_reasoning` are already inside it on Groq; they are not added.
@@ -99,8 +99,8 @@ Real spend of this call: 0, from the Groq Free plan used without billing (see be
   `vote_k_sur_n` of TD 2). No consensus = no answer (abstention). The two quorum lines reproduce the
   TD 2 decisions 20/20.
 - **Real spend**: Groq returns no native cost; 0 is taken from the plan, Groq Free with no billing, on
-  each member's account (`kit-td1/five-model-summary-en.csv`, column `access_used`, 2026-10-21;
-  `kit-td1/modeles-autorises.json`, `plan_requis`). OpenRouter `:free` routes: `cost_native` = 0 in the trace.
+  each member's account (`td1/five-model-summary-en.csv`, column `access_used`, 2026-10-21;
+  `td1/modeles-autorises.json`, `plan_requis`). OpenRouter `:free` routes: `cost_native` = 0 in the trace.
   Day model: `cost_native` = 0 of its original run (2026-09-25).
 - **Replay**: the day-model lines keep the counters of their run of 2026-09-25; they are not consumption of the day.
 - **`elapsed_seconds`**: sum of the latencies of every attempt (calls taken as sequential); members of a quorum

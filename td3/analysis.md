@@ -7,7 +7,7 @@ no network):
 python td3/analysis.py
 ```
 
-It reads the TD 1 traces (`kit-td1/traces-td1.csv`), the replayed traces of the day model
+It reads the TD 1 traces (`td1/traces-td1.csv`), the replayed traces of the day model
 (`td3/traces-day-model.csv`) and the prices of the day (`td3/day-prices.csv`, Groq console,
 2026-12-02). We recompute the outcomes and the call costs ourselves instead of copying them,
 so this also works as a check of the table of pair A.
@@ -36,7 +36,7 @@ outcomes on lines 1 to 5.
 
 For the record: line 1 is 12,814 input + 5,067 output tokens at 0.17 / 0.36 USD per million,
 so 0.004003 USD for the 20 questions. Line 2 is 12,814 + 4,702 tokens at 0.33 / 0.71, so
-0.007567 USD. Our line 4 gives 15 / 1 / 4, same as `reports/td2-vote-decisions.jsonl`.
+0.007567 USD. Our line 4 gives 15 / 1 / 4, same as `td2/A-quorum/td2-vote-decisions.jsonl`.
 
 ## The tipping point
 
@@ -104,7 +104,7 @@ real error rate is closer to the top of the interval.
   same database, the same schema and the same prompt template, and they are built in five
   families (period, age on a date, age at the order, product list, combined). A lot of them
   are variations of the same age filter (C02, C08 to C11, C15 to C19).
-- **The reference values only exist on this test bench** (`kit-td1/reference-td1.csv`). In
+- **The reference values only exist on this test bench** (`td1/reference-td1.csv`). In
   production a new question has no reference, so we can't count right and wrong answers
   directly, only see if models agree or if a deterministic check passes. What we would do in
   production: every week, pick answers at random from the real traffic, check them with an

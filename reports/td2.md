@@ -1,8 +1,8 @@
 # TD 2 - The quorum, then the routing rule
 
 Session of 18 November 2026. Raw material: the stored TD 1 traces
-([`kit-td1/traces-td1.csv`](../kit-td1/traces-td1.csv), merged, 105 rows, nature `real`)
-and [`kit-td1/reference-td1.csv`](../kit-td1/reference-td1.csv). **No new network call was made.**
+([`td1/traces-td1.csv`](../td1/traces-td1.csv), merged, 105 rows, nature `real`)
+and [`td1/reference-td1.csv`](../td1/reference-td1.csv). **No new network call was made.**
 
 | Pair | Step | Members |
 |---|---|---|
@@ -17,7 +17,7 @@ and [`kit-td1/reference-td1.csv`](../kit-td1/reference-td1.csv). **No new networ
 ### 1.1 The method
 
 `Orchestrateur.vote_k_sur_n` in
-[`kit-td1/skeleton-multi-llm-en.py`](../kit-td1/skeleton-multi-llm-en.py) (section 7):
+[`td1/skeleton-multi-llm-en.py`](../td1/skeleton-multi-llm-en.py) (section 7):
 
 ```python
 n = len(traces_question)                      # n counts EVERY member, voting or not
@@ -56,7 +56,7 @@ n=1, k=0 → same `ValueError`.
 
 ### 1.2 The four synthetic examples (`nature: simulation`, no network)
 
-`python3 kit-td1/atelier-vote.py`
+`python3 td1/atelier-vote.py`
 
 | Example | Values (120B, North, Qwen) | Ref | Decision k=2 | Matches ref |
 |---|---|---:|---|:-:|
@@ -69,15 +69,15 @@ n=1, k=0 → same `ValueError`.
 two seats out of three are empty. "wrong consensus": the vote faithfully elects a wrong value;
 majority voting measures agreement, not correctness (see Step 2).
 
-On one real question: `python3 kit-td1/atelier-vote.py --traces kit-td1/traces-td1.csv --case C02`
+On one real question: `python3 td1/atelier-vote.py --traces td1/traces-td1.csv --case C02`
 → consensus 590320, 2 votes (120B + Qwen), `matches_reference: true` (North had `sql_invalid`).
 
 ### 1.3 Twenty-question comparison: fixed 2-of-3 panel vs 3-of-5 quorum
 
-Produced by [`kit-td1/td2-compare-vote.py`](../kit-td1/td2-compare-vote.py), which re-uses
+Produced by [`td2/A-quorum/td2-compare-vote.py`](../td2/A-quorum/td2-compare-vote.py), which re-uses
 `proposals_for` from `atelier-vote.py` (same rule: the **last** CSV row of each member is its
 last attempt; `correct`/`incorrect` + value → `executed`, anything else → `error`).
-Raw decisions: [`reports/td2-vote-decisions.jsonl`](td2-vote-decisions.jsonl).
+Raw decisions: [`td2/A-quorum/td2-vote-decisions.jsonl`](../td2/A-quorum/td2-vote-decisions.jsonl).
 
 - **2-of-3 panel**, k = 2: `groq:openai/gpt-oss-120b` (120B), `openrouter:cohere/north-mini-code:free` (North), `groq:qwen/qwen3.8-27b` (Qwen).
 - **3-of-5 quorum**, k = 3: the same three + `groq:openai/gpt-oss-20b` (20B) + `openrouter:dots-studio/dots-3-note-preview:free` (Dots).
@@ -193,9 +193,9 @@ Reading:
 
 ## Step 2 - The wrong consensus (Pair B)
 
-Detailed version (in French): [`td2-step2-pair-b.md`](td2-step2-pair-b.md). Script:
-[`kit-td1/pair_b_wrong_consensus.py`](../kit-td1/pair_b_wrong_consensus.py) (offline, opens
-`data/boutique.sqlite` read-only). Full output: [`evidence/td2-pair-b-output.txt`](evidence/td2-pair-b-output.txt).
+Detailed version (in French): [`td2/B-consensus/README.md`](../td2/B-consensus/README.md). Script:
+[`td2/B-consensus/pair_b_wrong_consensus.py`](../td2/B-consensus/pair_b_wrong_consensus.py) (offline, opens
+`data/boutique.sqlite` read-only). Full output: [`td2/B-consensus/td2-pair-b-output.txt`](../td2/B-consensus/td2-pair-b-output.txt).
 
 ### 2.1. The case: C09 (real batch, not a supplied example)
 
@@ -300,11 +300,11 @@ correct, 1 wrong C09, 5 abstentions).
 
 ## Step 3 - The routing rule (Pair C)
 
-Full standalone version: [`td2-step3-pair-c.md`](td2-step3-pair-c.md). TD 1 values are real traces; simulator outputs ([before](routage-before.jsonl), [after](routage-after.jsonl)) are **synthetic**. Adapted simulator: [`kit-td1/atelier-routage.py`](../kit-td1/atelier-routage.py) (original kept in `atelier-routage-original.py`).
+Full standalone version: [`td2/C-routing/README.md`](../td2/C-routing/README.md). TD 1 values are real traces; simulator outputs ([before](../td2/C-routing/routage-before.jsonl), [after](../td2/C-routing/routage-after.jsonl)) are **synthetic**. Adapted simulator: [`td2/C-routing/atelier-routage.py`](../td2/C-routing/atelier-routage.py) (original kept in `atelier-routage-original.py`).
 
 ### 3.1. Exact TD 1 rates per family (correct / cases)
 
-Source: `kit-td1/pivot-models-questions-td1.md` (final status = last attempt). Families: F1 period = C01, C04, C05, C06, C07, C20 · F2 age on a date = C02, C08, C09, C11 · F2b age at the order = C10 · F3 product list = C03, C12, C13, C14 · Combined = C15–C19.
+Source: `td1/pivot-models-questions-td1.md` (final status = last attempt). Families: F1 period = C01, C04, C05, C06, C07, C20 · F2 age on a date = C02, C08, C09, C11 · F2b age at the order = C10 · F3 product list = C03, C12, C13, C14 · Combined = C15–C19.
 
 | Model (access, price) | F1 (6) | F2 (4) | F2b (1) | F3 (4) | Comb. (5) | Failures |
 |---|---|---|---|---|---|---|
@@ -334,7 +334,7 @@ Rules common to all rows: (1) never "none" if the model made ≥1 error on the f
 
 ### 3.3. Simulator outputs
 
-Files: `reports/routage-before.jsonl` (supplied simulator, `kit-td1/atelier-routage-original.py`) and `reports/routage-after.jsonl` (adapted `kit-td1/atelier-routage.py`). Both are **synthetic**.
+Files: `td2/C-routing/routage-before.jsonl` (supplied simulator, `td2/C-routing/atelier-routage-original.py`) and `td2/C-routing/routage-after.jsonl` (adapted `td2/C-routing/atelier-routage.py`). Both are **synthetic**.
 
 Adaptation: `RESOURCES` replaced by four portfolio resources with levels derived from TD 1 (level 1 = F1/F3 → cohere free; level 2 = + F2b/Comb. → gpt-oss-20b Groq free; level 3 = + F2 → gpt-oss-120b Groq free, and its OpenRouter paid route at 0.00045 $/request for a 1000-in/500-out envelope). `choose` keeps the **same branch order**; it adds the checks from the table above and the TD 1 cells and ratio of the chosen resource to every `reason`. Scenario "exhausted" now means Groq rate limit (15 min reset, as the HTTP 429 seen on qwen).
 
@@ -369,7 +369,7 @@ Note: in our adapted portfolio there is no subscription resource tested in TD 1 
 
 ## Step 4 - What the three steps show together
 
-Full version: [`td2-step4.md`](td2-step4.md). The plenary comparison with the other sub-groups'
+Full version: [`td2/step4-plenary.md`](../td2/step4-plenary.md). The plenary comparison with the other sub-groups'
 rules was not done; this section keeps only our own synthesis.
 
 - **Step 1 locates the risk**: on F1 and F3 every model agrees with the reference; all

@@ -6,17 +6,17 @@ Run from the root of the repository (no network call, standard library only):
     python3 td3/build_configuration_table.py
 
 Inputs (read only):
-  kit-td1/traces-td1.csv        our TD 1 batch: 105 attempts, nature "real" (2026-10-21)
+  td1/traces-td1.csv        our TD 1 batch: 105 attempts, nature "real" (2026-10-21)
   td3/traces-day-model.csv      the model of the day: 20 attempts, nature "replay" (run of 2026-09-25)
   td3/day-prices.csv            dated prices of the paid routes (Groq Developer, 2026-12-02)
-  kit-td1/reference-td1.csv     the 20 reference values (used by the deterministic check only)
-  reports/td2-vote-decisions.jsonl   TD 2 decisions, used only to cross-check the vote
+  td1/reference-td1.csv     the 20 reference values (used by the deterministic check only)
+  td2/A-quorum/td2-vote-decisions.jsonl   TD 2 decisions, used only to cross-check the vote
 
 Outputs (overwritten):
   td3/configuration-table.csv          one line per configuration (template configuration-comparison-en.csv)
   td3/configuration-cost-per-call.csv  one line per configuration and attempt: tokens, price, cost
 
-Counting rules (TD 3 assignment, step 1, and kit-td1/methode-cout-en.md):
+Counting rules (TD 3 assignment, step 1, and td1/methode-cout-en.md):
   - attempts: every call, retries included, every member of a quorum, every model the rule calls.
   - access_failures: calls refused before any answer (here HTTP 429): no token, cost 0.
   - known_usage_attempts: calls that returned an answer with their token counters.
@@ -36,11 +36,11 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-TD1 = "kit-td1/traces-td1.csv"
+TD1 = "td1/traces-td1.csv"
 DAY = "td3/traces-day-model.csv"
 PRICES = "td3/day-prices.csv"
-REF = "kit-td1/reference-td1.csv"
-TD2_VOTES = "reports/td2-vote-decisions.jsonl"
+REF = "td1/reference-td1.csv"
+TD2_VOTES = "td2/A-quorum/td2-vote-decisions.jsonl"
 OUT_TABLE = "td3/configuration-table.csv"
 OUT_CALLS = "td3/configuration-cost-per-call.csv"
 
@@ -68,8 +68,8 @@ DAY_PANEL = [G120, G20, DAYM]     # 2-of-3 quorum of the day (TD 3 assignment)
 FIVE = [G120, NORTH, QWEN, G20, DOTS]
 
 # Groq real spend: cost_native is empty in the raw trace; zero is established from the plan.
-GROQ_FREE_EVIDENCE = ("Groq Free plan, personal accounts, no billing: kit-td1/five-model-summary-en.csv "
-                      "(access_used, 2026-10-21) and kit-td1/modeles-autorises.json "
+GROQ_FREE_EVIDENCE = ("Groq Free plan, personal accounts, no billing: td1/five-model-summary-en.csv "
+                      "(access_used, 2026-10-21) and td1/modeles-autorises.json "
                       "(plan_requis 'Free, sans facturation activee', selection 2026-10-14)")
 
 
@@ -84,7 +84,7 @@ def same_for_all(members, k, check=False):
 
 
 def routing(use):
-    """TD 2 routing rule (reports/td2.md 3.2, kit-td1/atelier-routage.py required_checks)."""
+    """TD 2 routing rule (reports/td2.md 3.2, td2/C-routing/atelier-routage.py required_checks)."""
     plan = {}
     for c in CASES:
         fam = FAMILY[c]
@@ -359,7 +359,7 @@ def build():
 
 
 def cross_check_td2(decisions):
-    """The quorum lines must reproduce the TD 2 decisions (reports/td2-vote-decisions.jsonl)."""
+    """The quorum lines must reproduce the TD 2 decisions (td2/A-quorum/td2-vote-decisions.jsonl)."""
     path = os.path.join(ROOT, TD2_VOTES)
     if not os.path.exists(path):
         print(f"(cross-check skipped: {TD2_VOTES} not found)")

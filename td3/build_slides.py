@@ -8,11 +8,11 @@ no network call):
 
 Every figure on the slides is computed here from these files, never typed by hand:
 
-  kit-td1/traces-td1.csv            TD 1 traces, 105 attempts, nature real (2026-10-21)
+  td1/traces-td1.csv            TD 1 traces, 105 attempts, nature real (2026-10-21)
   td3/traces-day-model.csv          day model, 20 attempts, nature replay (run of 2026-09-25)
-  kit-td1/five-model-summary-en.csv public index and access used (TD 1 sheet of the five models)
+  td1/five-model-summary-en.csv public index and access used (TD 1 sheet of the five models)
   td3/day-prices.csv                dated prices of the day (2026-12-02)
-  reports/td2-vote-decisions.jsonl  TD 2 decisions, 2-of-3 panel and 3-of-5 quorum
+  td2/A-quorum/td2-vote-decisions.jsonl  TD 2 decisions, 2-of-3 panel and 3-of-5 quorum
   td3/configuration-table.csv       configuration table (step 1, pair A)
   td3/decision-costs.csv            total cost per question (step 2, pair B)
   td3/decision_costs.py             cost of an error and of an abstention (step 2, pair B)
@@ -39,9 +39,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TD3 = ROOT / "td3"
-TRACES_TD1 = ROOT / "kit-td1" / "traces-td1.csv"
+TRACES_TD1 = ROOT / "td1" / "traces-td1.csv"
 TRACES_DAY = TD3 / "traces-day-model.csv"
-SUMMARY = ROOT / "kit-td1" / "five-model-summary-en.csv"
+SUMMARY = ROOT / "td1" / "five-model-summary-en.csv"
 PRICES = TD3 / "day-prices.csv"
 VOTES_TD2 = ROOT / "reports" / "td2-vote-decisions.jsonl"
 CONFIG_TABLE = TD3 / "configuration-table.csv"
@@ -51,7 +51,7 @@ OUT_PDF = TD3 / "slides.pdf"
 
 N = 20
 Z = 1.96
-REQUESTS_PER_YEAR = 48_000  # kit-td1/methode-cout-en.md, line 81: 20 people x 10 x 20 days x 12 months
+REQUESTS_PER_YEAR = 48_000  # td1/methode-cout-en.md, line 81: 20 people x 10 x 20 days x 12 months
 
 # The six models, in the order of the slide. "key" is the provider:model of the vote.
 MODELS = [
@@ -73,7 +73,7 @@ MODELS = [
 ]
 BY_ID = {m["id"]: m for m in MODELS}
 
-# Question families (kit-td1/questions-td1-en.md, reports/td1.md).
+# Question families (td1/questions-td1-en.md, reports/td1.md).
 FAMILIES = [
     ("F1 period", ["C01", "C04", "C05", "C06", "C07", "C20"]),
     ("F3 product list", ["C03", "C12", "C13", "C14"]),
@@ -314,13 +314,13 @@ def slide1(d):
     <tbody>{''.join(body)}</tbody>
    </table>
    <p class="legend"><span class="ok">&#10003;</span> correct &nbsp; <span class="ko">&#10007;</span> wrong value &nbsp; <span class="sql">SQL</span> invalid SQL, no value &nbsp; <sup>429</sup> first attempt refused (HTTP 429), retry kept &nbsp;&middot;&nbsp; F2b = age at the order</p>
-   {src("kit-td1/traces-td1.csv (105 attempts) &middot; td3/traces-day-model.csv (20 attempts) &middot; view: kit-td1/pivot-models-questions-td1.md &middot; built by <code>python td3/build_slides.py</code>")}
+   {src("td1/traces-td1.csv (105 attempts) &middot; td3/traces-day-model.csv (20 attempts) &middot; view: td1/pivot-models-questions-td1.md &middot; built by <code>python td3/build_slides.py</code>")}
    <h2>The sheet of the models in the portfolio</h2>
    <table class="sheet">
     <thead><tr><th class="l">model</th><th>public index<br><small>2026-09-28</small></th><th class="l">access used in the lab</th><th>paid route, USD/M in / out<br><small>prices of 2026-12-02</small></th><th>attempts</th><th>tokens in / out</th><th>median latency</th><th>correct</th></tr></thead>
     <tbody>{''.join(rows)}</tbody>
    </table>
-   {src("kit-td1/five-model-summary-en.csv (index, access) &middot; td3/day-prices.csv (Groq Developer, console.groq.com/docs/models, 2026-12-02; N/A = no paid route of the exact same model) &middot; tokens and latency summed from the traces")}
+   {src("td1/five-model-summary-en.csv (index, access) &middot; td3/day-prices.csv (Groq Developer, console.groq.com/docs/models, 2026-12-02; N/A = no paid route of the exact same model) &middot; tokens and latency summed from the traces")}
   </div>
   <div class="side">
    <div class="key"><b>{n_failed} failed cells out of 120, all {n_failed} on the {len(AGE_CASES)} questions with an age condition</b> ({n_failed} of {n_age_cells} cells). Period and product questions: {n_other} of {n_other} correct for every model.</div>
@@ -332,7 +332,7 @@ def slide1(d):
     <li><b>Not a wrong value: invalid SQL.</b> north C02 writes <code>AS age</code> inside <code>WHERE</code>: SQLite syntax error, no value.</li>
     <li><b>Not a wrong answer: refused access.</b> qwen C16&ndash;C20, first attempt HTTP&nbsp;429 (Groq limit of 1,000 output tokens per minute): no SQL, no token (empty, not 0), retried once.</li>
    </ul>
-   {src("kit-td1/model-question-comparison-en.csv, column <code>explanation</code> &middot; reports/td1.md &sect;Observed causes &middot; td3/traces-day-model.csv, column <code>sql</code> of C18, C19")}
+   {src("td1/model-question-comparison-en.csv, column <code>explanation</code> &middot; reports/td1.md &sect;Observed causes &middot; td3/traces-day-model.csv, column <code>sql</code> of C18, C19")}
   </div>
  </div>
 </section>"""
@@ -385,7 +385,7 @@ def slide2(d):
      <tr class="sum2"><th colspan="2">configuration table line</th><td>4</td><td>7</td><td>5</td></tr>
     </tbody>
    </table>
-   {src("TD&nbsp;2 quorums: reports/td2-vote-decisions.jsonl (20/20 decisions recomputed here and identical) &middot; quorum of the day: kit-td1/traces-td1.csv + td3/traces-day-model.csv (replay) &middot; totals: td3/configuration-table.csv lines 4, 5, 7")}
+   {src("TD&nbsp;2 quorums: td2/A-quorum/td2-vote-decisions.jsonl (20/20 decisions recomputed here and identical) &middot; quorum of the day: td1/traces-td1.csv + td3/traces-day-model.csv (replay) &middot; totals: td3/configuration-table.csv lines 4, 5, 7")}
    <h2>The abstentions</h2>
    <ul>
     <li>TD&nbsp;2 panel abstains on 4 questions, 3-of-5 on 5: no value reaches k. On <b>every</b> abstention, 120b had proposed the reference value: the vote did not lack the answer, it lacked agreement.</li>
@@ -411,7 +411,7 @@ def slide2(d):
      <li><b>Independent recomputation</b> of the age window in Python from the CSV files: {money(refs["C09"])}.</li>
      <li>Not a guarantee: the day panel gets C09 right ({q["day"]["decisions"]["C09"]["votes"]} votes), but no quorum bounds the error (C10: north and dots also share 0).</li>
     </ol>
-    {src("reports/td2.md &sect;2.1&ndash;2.4 &middot; kit-td1/pair_b_wrong_consensus.py &rarr; reports/evidence/td2-pair-b-output.txt (delta query, 6 customers, 33 orders) &middot; supplied cases kept apart: DEMO-SQL-C11 (historical real), DEMO-VOTE (synthetic)")}
+    {src("reports/td2.md &sect;2.1&ndash;2.4 &middot; td2/B-consensus/pair_b_wrong_consensus.py &rarr; td2/B-consensus/td2-pair-b-output.txt (delta query, 6 customers, 33 orders) &middot; supplied cases kept apart: DEMO-SQL-C11 (historical real), DEMO-VOTE (synthetic)")}
    </div>
   </div>
  </div>
@@ -626,16 +626,16 @@ def slide3_sources(d):
     for r, mod, price in ((t2, "openai/gpt-oss-120b", "0.33 / 0.71"), (t1, "openai/gpt-oss-20b", "0.17 / 0.36")):
         name = r["configuration"]
         row(f"{name}: {r['correct']} right, {r['incorrect']} wrong, {r['abstentions']} no answer, of 20",
-            f"`kit-td1/traces-td1.csv`, cells `groq:{mod}:C01` to `C20`, column `verdict` (last attempt); "
+            f"`td1/traces-td1.csv`, cells `groq:{mod}:C01` to `C20`, column `verdict` (last attempt); "
             f"`td3/configuration-table.csv`, line \"{name}\"; `python td3/build_configuration_table.py`",
-            "20 trace lines, one per question, compared with `kit-td1/reference-td1.csv`")
+            "20 trace lines, one per question, compared with `td1/reference-td1.csv`")
         row(f"{name}: API equivalent {r['api_equivalent_per_question_usd_ex_tax']} USD per question",
             f"`td3/configuration-table.csv`, line \"{name}\", column `api_equivalent_per_question_usd_ex_tax`",
             f"{int(r['input_tokens']):,} input + {int(r['output_tokens']):,} output tokens = the 20 lines \"{name}\" of "
             f"`td3/configuration-cost-per-call.csv`; price {price} USD per million, `td3/day-prices.csv`, line "
             f"`groq,{mod}` (Groq Developer, 2026-12-02); total {r['api_equivalent_usd_ex_tax']} USD / 20")
     row("Real spend: 0 USD on every line", "`td3/configuration-table.csv`, columns `actual_spend_usd_ex_tax` and `actual_spend_evidence`",
-        "Groq: `cost_native` empty in the trace, 0 from the Groq Free plan with no billing (`kit-td1/five-model-summary-en.csv`, "
+        "Groq: `cost_native` empty in the trace, 0 from the Groq Free plan with no billing (`td1/five-model-summary-en.csv`, "
         "column `access_used`); OpenRouter `:free`: `cost_native` = 0 in the trace")
     for k in ("1.", "5.", "6b.", "4.", "7.", "3."):
         r, k_ = t[k], c[k]
@@ -663,12 +663,12 @@ def slide3_sources(d):
         "`td3/analysis.md`, section The uncertainty; `python td3/analysis.py` prints the total with the calls",
         f"{f['hi2']:.3f} x {f['E']:.0f}")
     row("Guard on 0 blocks C09 and C10: 6 customers, 33 orders behind the 0 of C09",
-        "`reports/evidence/td2-pair-b-output.txt`; `python kit-td1/pair_b_wrong_consensus.py`; `reports/td2.md` sections 2.3 and 2.4",
-        "`kit-td1/traces-td1.csv`, cells `openrouter:cohere/north-mini-code:free:C09`, `groq:qwen/qwen3.8-27b:C09`, "
+        "`td2/B-consensus/td2-pair-b-output.txt`; `python td2/B-consensus/pair_b_wrong_consensus.py`; `reports/td2.md` sections 2.3 and 2.4",
+        "`td1/traces-td1.csv`, cells `openrouter:cohere/north-mini-code:free:C09`, `groq:qwen/qwen3.8-27b:C09`, "
         "`openrouter:dots-studio/dots-3-note-preview:free:C09` (value 0, reference 487980)")
-    row("TD 1 cell of the rule: 120b 4 of 4 on F2", "`kit-td1/traces-td1.csv`, cells `groq:openai/gpt-oss-120b:C02`, `C08`, `C09`, `C11`, verdict `correct`",
-        "`kit-td1/pivot-models-questions-td1.md`; `reports/td2.md` table 3.1")
-    row("Simulator assumptions: Groq reset 15 min, paid 120b 0.00045 USD per request", "`reports/td2.md` sections 3.3 and 3.5; `reports/routage-after.jsonl` (synthetic)",
+    row("TD 1 cell of the rule: 120b 4 of 4 on F2", "`td1/traces-td1.csv`, cells `groq:openai/gpt-oss-120b:C02`, `C08`, `C09`, `C11`, verdict `correct`",
+        "`td1/pivot-models-questions-td1.md`; `reports/td2.md` table 3.1")
+    row("Simulator assumptions: Groq reset 15 min, paid 120b 0.00045 USD per request", "`reports/td2.md` sections 3.3 and 3.5; `td2/C-routing/routage-after.jsonl` (synthetic)",
         "Envelope of 1,000 input / 500 output tokens at the price of 2026-10-21; availability simulated")
     (TD3 / "slide3-sources.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 

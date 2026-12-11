@@ -29,7 +29,7 @@ Deux cases ne sont pas des mauvaises réponses. North sur C02, c'est du SQL inva
 Le tableau du bas est la fiche des modèles : l'accès gratuit utilisé, et le prix de la route payante du même modèle
 au 2 décembre. Trois modèles n'ont aucune route payante : leur prix est N/A, on n'emprunte pas celui d'un autre. »
 
-**Si on demande d'où vient un chiffre.** Une case = une ligne de `kit-td1/traces-td1.csv` (ou
+**Si on demande d'où vient un chiffre.** Une case = une ligne de `td1/traces-td1.csv` (ou
 `td3/traces-day-model.csv` pour le modèle du jour), identifiant `fournisseur:modèle:question`, colonne `verdict`.
 
 ## Slide 2 - Le quorum et le faux consensus (environ 2 min)
@@ -57,8 +57,8 @@ sans SQL ni modèle, redonne 487 980.
 
 Le quorum du jour réussit C09, mais c'est un panel choisi après avoir vu les résultats : ce n'est pas une garantie. »
 
-**Si on demande d'où vient un chiffre.** Décisions : `reports/td2-vote-decisions.jsonl`, une ligne par question.
-Totaux : lignes 4, 5 et 7 de `td3/configuration-table.csv`. C09 : `reports/evidence/td2-pair-b-output.txt`.
+**Si on demande d'où vient un chiffre.** Décisions : `td2/A-quorum/td2-vote-decisions.jsonl`, une ligne par question.
+Totaux : lignes 4, 5 et 7 de `td3/configuration-table.csv`. C09 : `td2/B-consensus/td2-pair-b-output.txt`.
 
 ## Slide 3 - La configuration recommandée (environ 2 min 30)
 

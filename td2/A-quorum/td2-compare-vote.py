@@ -6,7 +6,7 @@ so the 2-of-3 column is exactly what `atelier-vote.py --traces ... --case Cxx` p
 The reference is read only AFTER each decision, to fill the agreement columns.
 
     python3 td2-compare-vote.py                                  # markdown table on stdout
-    python3 td2-compare-vote.py --json ../reports/td2-vote.jsonl  # also the raw decisions
+    python3 td2-compare-vote.py --json td2-vote-decisions.jsonl  # also the raw decisions
 """
 import argparse
 import csv
@@ -16,8 +16,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+KIT = HERE.parent.parent / "td1"  # the kit: atelier-vote.py, TD 1 traces and reference
 
-spec = importlib.util.spec_from_file_location("atelier_vote", HERE / "atelier-vote.py")
+spec = importlib.util.spec_from_file_location("atelier_vote", KIT / "atelier-vote.py")
 atelier = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(atelier)
 
@@ -76,8 +77,8 @@ def ballot(rows, case):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--traces", type=Path, default=HERE / "traces-td1.csv")
-    parser.add_argument("--reference", type=Path, default=HERE / "reference-td1.csv")
+    parser.add_argument("--traces", type=Path, default=KIT / "traces-td1.csv")
+    parser.add_argument("--reference", type=Path, default=KIT / "reference-td1.csv")
     parser.add_argument("--json", type=Path)
     args = parser.parse_args()
 

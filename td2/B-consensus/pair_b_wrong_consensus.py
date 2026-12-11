@@ -12,7 +12,8 @@ from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DB = HERE / "data" / "boutique.sqlite"
+KIT = HERE.parent.parent / "td1"  # the kit: TD 1 traces, reference, database and CSV files
+DB = KIT / "data" / "boutique.sqlite"
 
 SHORT = {
     "openai/gpt-oss-120b": "120b",
@@ -41,7 +42,7 @@ def section(title):
 # 1. Last attempt per (question, model) and hand count of the votes
 # --------------------------------------------------------------------------
 def load_last_attempts():
-    rows = list(csv.DictReader(open(HERE / "traces-td1.csv", encoding="utf-8")))
+    rows = list(csv.DictReader(open(KIT / "traces-td1.csv", encoding="utf-8")))
     last = {}
     for r in rows:  # file order = chronological; keep the last attempt
         last[(r["case_id"], SHORT[r["model_requested"]])] = r
@@ -230,12 +231,12 @@ def age_on(birth: date, d: date) -> int:
 def independent_check(ref):
     section("5. Independent check (Python on data/*.csv, no SQL)")
     price = {r["product_id"]: int(r["price"])
-             for r in csv.DictReader(open(HERE / "data/product.csv", encoding="utf-8"))}
+             for r in csv.DictReader(open(KIT / "data/product.csv", encoding="utf-8"))}
     birth = {r["customer_id"]: date.fromisoformat(r["birth_date"])
-             for r in csv.DictReader(open(HERE / "data/customers.csv", encoding="utf-8"))}
+             for r in csv.DictReader(open(KIT / "data/customers.csv", encoding="utf-8"))}
     d = date(2026, 9, 26)
     total = 0
-    for o in csv.DictReader(open(HERE / "data/orders.csv", encoding="utf-8")):
+    for o in csv.DictReader(open(KIT / "data/orders.csv", encoding="utf-8")):
         if age_on(birth[o["customer_id"]], d) == 25:
             total += int(o["quantity_product"]) * price[o["product_id"]]
     print(f"C09 recomputed from CSV = {total} | SQL reference = {ref} | match = {total == ref}")
@@ -263,7 +264,7 @@ def demo_c11(con):
     rows = q(con, delta)
     for r in rows:
         print("  ", r)
-    ref = [r for r in csv.DictReader(open(HERE / "reference-td1.csv", encoding="utf-8"))
+    ref = [r for r in csv.DictReader(open(KIT / "reference-td1.csv", encoding="utf-8"))
            if r["case_id"] == "C11"][0]
     print(f"delta sum = {sum(r[2] for r in rows)} | reference-td1.csv C11 = {ref['revenue_cents']}")
 

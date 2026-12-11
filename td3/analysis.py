@@ -5,7 +5,7 @@ Run from the root of the repository, no network:
     python td3/analysis.py
 
 Reads only files of the repository:
-  - kit-td1/traces-td1.csv      (real TD 1 traces, five models)
+  - td1/traces-td1.csv      (real TD 1 traces, five models)
   - td3/traces-day-model.csv    (replayed traces of the day model)
   - td3/day-prices.csv          (prices of the day, 2026-12-02)
 
@@ -22,7 +22,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TRACES_TD1 = ROOT / "kit-td1" / "traces-td1.csv"
+TRACES_TD1 = ROOT / "td1" / "traces-td1.csv"
 TRACES_DAY = ROOT / "td3" / "traces-day-model.csv"
 PRICES_DAY = ROOT / "td3" / "day-prices.csv"
 

@@ -1,10 +1,10 @@
 # TD 2 – Step 3 (Pair C): the routing rule
 
-> Section to merge into `reports/td2.md`. Nature of the data: **TD 1 values are real traces** (`kit-td1/model-question-comparison-en.csv`, 100 cells); **simulator outputs are synthetic** (no provider call). Twenty questions support a batch-specific hypothesis, not a general error rate, a permanent ranking or a quorum error guarantee.
+> Section to merge into `reports/td2.md`. Nature of the data: **TD 1 values are real traces** (`td1/model-question-comparison-en.csv`, 100 cells); **simulator outputs are synthetic** (no provider call). Twenty questions support a batch-specific hypothesis, not a general error rate, a permanent ranking or a quorum error guarantee.
 
 ## 1. Exact TD 1 rates per family (correct / cases)
 
-Source: `kit-td1/pivot-models-questions-td1.md` (final status = last attempt). Families: F1 period = C01, C04, C05, C06, C07, C20 · F2 age on a date = C02, C08, C09, C11 · F2b age at the order = C10 · F3 product list = C03, C12, C13, C14 · Combined = C15–C19.
+Source: `td1/pivot-models-questions-td1.md` (final status = last attempt). Families: F1 period = C01, C04, C05, C06, C07, C20 · F2 age on a date = C02, C08, C09, C11 · F2b age at the order = C10 · F3 product list = C03, C12, C13, C14 · Combined = C15–C19.
 
 | Model (access, price) | F1 (6) | F2 (4) | F2b (1) | F3 (4) | Comb. (5) | Failures |
 |---|---|---|---|---|---|---|
@@ -34,7 +34,7 @@ Rules common to all rows: (1) never "none" if the model made ≥1 error on the f
 
 ## 3. Simulator outputs
 
-Files: `reports/routage-before.jsonl` (supplied simulator, `kit-td1/atelier-routage-original.py`) and `reports/routage-after.jsonl` (adapted `kit-td1/atelier-routage.py`). Both are **synthetic**.
+Files: `td2/C-routing/routage-before.jsonl` (supplied simulator, `td2/C-routing/atelier-routage-original.py`) and `td2/C-routing/routage-after.jsonl` (adapted `td2/C-routing/atelier-routage.py`). Both are **synthetic**.
 
 Adaptation: `RESOURCES` replaced by four portfolio resources with levels derived from TD 1 (level 1 = F1/F3 → cohere free; level 2 = + F2b/Comb. → gpt-oss-20b Groq free; level 3 = + F2 → gpt-oss-120b Groq free, and its OpenRouter paid route at 0.00045 $/request for a 1000-in/500-out envelope). `choose` keeps the **same branch order**; it adds the checks from the table above and the TD 1 cells and ratio of the chosen resource to every `reason`. Scenario "exhausted" now means Groq rate limit (15 min reset, as the HTTP 429 seen on qwen).
 
