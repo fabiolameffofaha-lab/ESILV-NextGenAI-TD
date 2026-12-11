@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD 3 - the three slides</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#d9dde3}
+body{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:#1b1f24;padding:16px 0}
+.slide{width:min(1280px,calc(100vw - 32px));aspect-ratio:16/9;margin:0 auto 16px;background:#fff;
+ container-type:inline-size;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.slide>*{font-size:0.98cqw}
+.slide{padding:1.6cqw 2cqw 1.2cqw;display:flex;flex-direction:column}
+header{border-bottom:2px solid #1f4e79;padding-bottom:.5em;margin-bottom:.7em;position:relative;padding-left:3em}
+.num{position:absolute;left:0;top:0;width:2.3em;height:2.3em;border-radius:50%;background:#1f4e79;color:#fff;
+ font-weight:700;font-size:1.25em;display:flex;align-items:center;justify-content:center}
+h1{font-size:1.85em;line-height:1.15;color:#1f4e79}
+.sub{color:#444;margin-top:.2em}
+h2{font-size:1.12em;color:#1f4e79;margin:.55em 0 .3em}
+h2 small,th small{font-weight:400;color:#666;font-size:.85em}
+h3{font-size:1em;margin:.5em 0 .2em;color:#1f4e79}
+.grid{display:grid;gap:1.4em;flex:1;min-height:0}
+.g1{grid-template-columns:1.62fr 1fr}.g2{grid-template-columns:1.25fr 1fr}.g3{grid-template-columns:1fr 1.22fr .92fr}
+.side{background:#f5f7fa;border-radius:6px;padding:.4em .9em .6em}
+ul,ol{padding-left:1.3em}li{margin:.22em 0;line-height:1.3}
+p{line-height:1.32;margin:.25em 0}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:#eef1f5;padding:0 .2em;border-radius:3px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:.22em .3em;text-align:center;border:1px solid #d5dae1;line-height:1.2}
+thead th{background:#eef1f5;font-weight:600}
+th.l,td.l,.l{text-align:left}td.r,th.r{text-align:right}
+th.model{text-align:left;white-space:nowrap;font-weight:600;background:#fafbfc}
+.matrix td,.matrix th.q{padding:.2em 0;width:3.2%}
+.matrix th.fam{font-size:.85em}.matrix .age{background:#fbeee0}
+td.ok{color:#1e6b34;background:#e5f3e8}td.ko{color:#a4262c;background:#fbe3e1;font-weight:700}
+td.sql{color:#7a5200;background:#fff0c2;font-size:.8em;font-weight:700}
+td.ab{color:#555;background:#f1f1f1;font-style:italic}
+td.ref{font-variant-numeric:tabular-nums;color:#333}
+sup{font-size:.62em;color:#7a5200}
+td.tot{font-weight:700}
+tr.perq td{font-size:.85em;color:#444}
+.legend{font-size:.85em;color:#444;margin-top:.3em}
+.legend .ok{color:#1e6b34}.legend .ko{color:#a4262c;font-weight:700}.legend .sql{color:#7a5200;font-weight:700;font-size:.85em}
+.sheet td,.sheet th{font-size:.92em}
+.tag{display:inline-block;font-size:.72em;font-weight:600;background:#fff0c2;color:#7a5200;border-radius:3px;padding:0 .35em;vertical-align:middle}
+.src{font-size:.78em;color:#6a737d;margin-top:.25em;line-height:1.25}
+.src code{font-size:.95em;background:none;padding:0}
+.key{background:#1f4e79;color:#fff;border-radius:5px;padding:.5em .7em;margin:.4em 0;line-height:1.3}
+.note{border-left:3px solid #1f4e79;padding:.3em .6em;margin-top:.6em;background:#fff}
+.causes li{margin:.32em 0}
+.votes td{font-variant-numeric:tabular-nums}.votes td small{color:#555;font-weight:400}
+.votes td.bold{font-size:1.05em}
+tr.sum td,tr.sum th{background:#eef1f5;font-weight:700}tr.sum2 td,tr.sum2 th{color:#555;font-size:.9em}
+.case{line-height:1.3}.case ul,.case ol{margin:.2em 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:.4em 0}
+.box{border:1px solid #d5dae1;border-radius:6px;padding:.45em .6em;display:flex;flex-direction:column;gap:.15em;background:#fafbfc}
+.box small{color:#555;font-size:.8em;font-weight:600}
+.box b{font-size:1.1em;color:#1f4e79}.box.err b,.box.abs b{font-size:1.9em}
+.box.err b{color:#a4262c}.box span{font-size:.88em;color:#333;line-height:1.25}
+.box code{font-size:.85em}
+.assume{font-size:.85em;color:#555}
+.reco{background:#1f4e79;color:#fff;border-radius:6px;padding:.55em .8em;margin:.5em 0}
+.reco small{display:block;opacity:.85;font-size:.8em}
+.reco b{font-size:1.15em;line-height:1.25}
+.rule li{margin:.3em 0}
+.small{font-size:.88em;color:#333}
+.cost td,.cost th{font-size:.9em;font-variant-numeric:tabular-nums}.cost td.n{white-space:nowrap}
+.cost td small{display:block;color:#666;font-size:.82em}
+tr.chosen th,tr.chosen td{background:#e5f3e8}
+.limits li{font-size:.93em;margin:.3em 0}
+footer.deck{max-width:1280px;margin:0 auto;color:#444;font-size:12px;padding:0 16px 16px}
+@media print{
+ @page{size:1280px 720px;margin:0}
+ html,body{background:#fff;padding:0}
+ .slide{width:1280px;height:720px;margin:0;box-shadow:none;page-break-after:always;break-after:page}
+ footer.deck{display:none}
+}
+</style>
+</head>
+<body>
+
+<section class="slide">
+ <header><span class="num">1</span><h1>The models compared: six models, the same twenty questions</h1>
+  <p class="sub">Five TD&nbsp;1 models (<b>real</b>, 2026-10-21) and the model of the day (<b>replay</b> of its run of 2026-09-25). Final status = last attempt; all attempts kept.</p></header>
+ <div class="grid g1">
+  <div>
+   <table class="matrix">
+    <thead><tr><th></th><th colspan="6" class="fam">F1 period</th><th colspan="4" class="fam">F3 product list</th><th colspan="4" class="fam age">F2 age on a date</th><th colspan="1" class="fam age">F2b</th><th colspan="5" class="fam age">Combined (age filter)</th><th></th></tr><tr><th class="model l">model &nbsp;&darr; &nbsp; question C&rarr;</th><th class="q">01</th><th class="q">04</th><th class="q">05</th><th class="q">06</th><th class="q">07</th><th class="q">20</th><th class="q">03</th><th class="q">12</th><th class="q">13</th><th class="q">14</th><th class="q age">02</th><th class="q age">08</th><th class="q age">09</th><th class="q age">11</th><th class="q age">10</th><th class="q age">15</th><th class="q age">16</th><th class="q age">17</th><th class="q age">18</th><th class="q age">19</th><th>/20</th></tr></thead>
+    <tbody><tr><th class="model">gpt-oss-120b</th><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="tot">20/20</td></tr><tr><th class="model">gpt-oss-20b</th><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ko" title="returned 0">&#10007;</td><td class="ko" title="returned 388500">&#10007;</td><td class="ok">&#10003;</td><td class="ko" title="returned 322160">&#10007;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="tot">17/20</td></tr><tr><th class="model">qwen3.8-27b</th><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;<sup>429</sup></td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ko" title="returned 0">&#10007;</td><td class="ok">&#10003;</td><td class="ko" title="returned 119410">&#10007;</td><td class="ko" title="returned 0">&#10007;</td><td class="ok">&#10003;<sup>429</sup></td><td class="ko" title="returned 248490">&#10007;<sup>429</sup></td><td class="ok">&#10003;<sup>429</sup></td><td class="ko" title="returned 83580">&#10007;<sup>429</sup></td><td class="tot">15/20</td></tr><tr><th class="model">north-mini-code:free</th><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="sql" title="sql_invalid, no value">SQL</td><td class="ko" title="returned 1418380">&#10007;</td><td class="ko" title="returned 0">&#10007;</td><td class="ok">&#10003;</td><td class="ko" title="returned 0">&#10007;</td><td class="ko" title="returned 314020">&#10007;</td><td class="ko" title="returned 0">&#10007;</td><td class="ko" title="returned 371990">&#10007;</td><td class="ok">&#10003;</td><td class="ko" title="returned 71640">&#10007;</td><td class="tot">12/20</td></tr><tr><th class="model">dots-3-note-preview:free</th><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ko" title="returned 135000">&#10007;</td><td class="ko" title="returned 186340">&#10007;</td><td class="ko" title="returned 0">&#10007;</td><td class="ok">&#10003;</td><td class="ko" title="returned 0">&#10007;</td><td class="ko" title="returned 138920">&#10007;</td><td class="ko" title="returned 1447730">&#10007;</td><td class="ko" title="returned 0">&#10007;</td><td class="ko" title="returned 39580">&#10007;</td><td class="ok">&#10003;</td><td class="tot">12/20</td></tr><tr><th class="model">ling-3.0-flash-sante:free <span class="tag">replay</span></th><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ok">&#10003;</td><td class="ko" title="returned 25290">&#10007;</td><td class="ko" title="returned 0">&#10007;</td><td class="tot">18/20</td></tr><tr class="perq"><th class="model">correct per question</th><td>6/6</td><td>6/6</td><td>6/6</td><td>6/6</td><td>6/6</td><td>6/6</td><td>6/6</td><td>6/6</td><td>6/6</td><td>6/6</td><td>3/6</td><td>3/6</td><td>3/6</td><td>5/6</td><td>3/6</td><td>3/6</td><td>4/6</td><td>3/6</td><td>4/6</td><td>3/6</td><td></td></tr></tbody>
+   </table>
+   <p class="legend"><span class="ok">&#10003;</span> correct &nbsp; <span class="ko">&#10007;</span> wrong value &nbsp; <span class="sql">SQL</span> invalid SQL, no value &nbsp; <sup>429</sup> first attempt refused (HTTP 429), retry kept &nbsp;&middot;&nbsp; F2b = age at the order</p>
+   <p class="src">kit-td1/traces-td1.csv (105 attempts) &middot; td3/traces-day-model.csv (20 attempts) &middot; view: kit-td1/pivot-models-questions-td1.md &middot; built by <code>python td3/build_slides.py</code></p>
+   <h2>The sheet of the models in the portfolio</h2>
+   <table class="sheet">
+    <thead><tr><th class="l">model</th><th>public index<br><small>2026-09-28</small></th><th class="l">access used in the lab</th><th>paid route, USD/M in / out<br><small>prices of 2026-12-02</small></th><th>attempts</th><th>tokens in / out</th><th>median latency</th><th>correct</th></tr></thead>
+    <tbody><tr><th class="model">gpt-oss-120b</th><td>11.6</td><td class="l">Groq Free plan, no billing</td><td>0.33 / 0.71</td><td>20</td><td>12,814 / 4,702</td><td>0.9&nbsp;s</td><td class="tot">20/20</td></tr><tr><th class="model">gpt-oss-20b</th><td>9</td><td class="l">Groq Free plan, no billing</td><td>0.17 / 0.36</td><td>20</td><td>12,814 / 5,067</td><td>0.7&nbsp;s</td><td class="tot">17/20</td></tr><tr><th class="model">qwen3.8-27b</th><td>33.7</td><td class="l">Groq Free plan, no billing</td><td>0.80 / 4.00</td><td>25 (5&times;429)</td><td>12,598 / 2,761</td><td>0.5&nbsp;s</td><td class="tot">15/20</td></tr><tr><th class="model">north-mini-code:free</th><td>N/A</td><td class="l">OpenRouter :free, max price 0</td><td>N/A</td><td>20</td><td>11,194 / 2,793</td><td>2.2&nbsp;s</td><td class="tot">12/20</td></tr><tr><th class="model">dots-3-note-preview:free</th><td>N/A</td><td class="l">OpenRouter :free, max price 0</td><td>N/A</td><td>20</td><td>11,858 / 3,252</td><td>3.0&nbsp;s</td><td class="tot">12/20</td></tr><tr><th class="model">ling-3.0-flash-sante:free</th><td>N/A</td><td class="l">OpenRouter :free (day model)</td><td>N/A</td><td>20</td><td>12,958 / 2,527</td><td>1.4&nbsp;s</td><td class="tot">18/20</td></tr></tbody>
+   </table>
+   <p class="src">kit-td1/five-model-summary-en.csv (index, access) &middot; td3/day-prices.csv (Groq Developer, console.groq.com/docs/models, 2026-12-02; N/A = no paid route of the exact same model) &middot; tokens and latency summed from the traces</p>
+  </div>
+  <div class="side">
+   <div class="key"><b>26 failed cells out of 120, all 26 on the 10 questions with an age condition</b> (26 of 60 cells). Period and product questions: 60 of 60 correct for every model.</div>
+   <h2>The cause of the failures, read in the returned SQL</h2>
+   <ul class="causes">
+    <li><b>Filter too narrow &rarr; 0.</b> <code>COALESCE(SUM(...), 0)</code> turns an empty filter into 0: north compares the <i>birth year</i> to 25 (C09, C10); dots (C09) and ling (C19) keep one birth <i>day</i> instead of a one-year window; qwen (C15), dots (C10, C17) write conditions that never hold together.</li>
+    <li><b>Window of the wrong width or place.</b> 20b: age 0 (C02), shifted one year (C08), five-year window (C11); north: no upper bound, ages 25 to 68 (C08); ling: only orders placed on the birthday (C18: 25&#8239;290 instead of 62&#8239;480).</li>
+    <li><b>Wrong reference date or boundary.</b> qwen uses the order date instead of 2026-09-26 (C09); drops C001, exactly 25, and adds C004, already 26 (C17).</li>
+    <li><b>Not a wrong value: invalid SQL.</b> north C02 writes <code>AS age</code> inside <code>WHERE</code>: SQLite syntax error, no value.</li>
+    <li><b>Not a wrong answer: refused access.</b> qwen C16&ndash;C20, first attempt HTTP&nbsp;429 (Groq limit of 1,000 output tokens per minute): no SQL, no token (empty, not 0), retried once.</li>
+   </ul>
+   <p class="src">kit-td1/model-question-comparison-en.csv, column <code>explanation</code> &middot; reports/td1.md &sect;Observed causes &middot; td3/traces-day-model.csv, column <code>sql</code> of C18, C19</p>
+   <div class="note">The public index does not predict our batch: qwen has the highest (33.7) and gets 15/20; 120b (11.6) is the only TD&nbsp;1 model with 20/20. One batch of 20 questions: an observation, not a ranking.</div>
+  </div>
+ </div>
+</section>
+
+<section class="slide">
+ <header><span class="num">2</span><h1>The quorum and the wrong consensus</h1>
+  <p class="sub">Vote <code>vote_k_sur_n</code>: n = every member of the panel, k a strict majority, an unavailable or invalid member keeps its seat and does not vote. Last attempt of each model.</p></header>
+ <div class="grid g2">
+  <div>
+   <h2>The decisions on the ten age questions <small>(the ten others: every quorum unanimous and right)</small></h2>
+   <table class="votes">
+    <thead><tr><th>Q</th><th>reference</th><th>2-of-3 of TD&nbsp;2<br><small>120b, north, qwen &middot; without the day model</small></th><th>3-of-5<br><small>the five TD&nbsp;1 models</small></th><th>2-of-3 of the day<br><small>120b, 20b, ling &middot; with the day model</small></th></tr></thead>
+    <tbody><tr><th>C02</th><td class="ref">590&#8239;320</td><td class="ok">590&#8239;320 <small>2 votes</small> &#10003;</td><td class="ab">abstain <small>max 2</small></td><td class="ok">590&#8239;320 <small>2 votes</small> &#10003;</td></tr><tr><th>C08</th><td class="ref">605&#8239;580</td><td class="ok">605&#8239;580 <small>2 votes</small> &#10003;</td><td class="ab">abstain <small>max 2</small></td><td class="ok">605&#8239;580 <small>2 votes</small> &#10003;</td></tr><tr><th>C09</th><td class="ref">487&#8239;980</td><td class="ko bold">0 <small>2 votes</small> &#10007;</td><td class="ko bold">0 <small>3 votes</small> &#10007;</td><td class="ok">487&#8239;980 <small>3 votes</small> &#10003;</td></tr><tr><th>C10</th><td class="ref">558&#8239;980</td><td class="ab">abstain <small>max 1</small></td><td class="ab">abstain <small>tie 2&ndash;2</small></td><td class="ok">558&#8239;980 <small>3 votes</small> &#10003;</td></tr><tr><th>C11</th><td class="ref">446&#8239;690</td><td class="ok">446&#8239;690 <small>3 votes</small> &#10003;</td><td class="ok">446&#8239;690 <small>4 votes</small> &#10003;</td><td class="ok">446&#8239;690 <small>2 votes</small> &#10003;</td></tr><tr><th>C15</th><td class="ref">168&#8239;680</td><td class="ab">abstain <small>max 1</small></td><td class="ab">abstain <small>max 2</small></td><td class="ok">168&#8239;680 <small>3 votes</small> &#10003;</td></tr><tr><th>C16</th><td class="ref">376&#8239;740</td><td class="ok">376&#8239;740 <small>2 votes</small> &#10003;</td><td class="ok">376&#8239;740 <small>3 votes</small> &#10003;</td><td class="ok">376&#8239;740 <small>3 votes</small> &#10003;</td></tr><tr><th>C17</th><td class="ref">258&#8239;180</td><td class="ab">abstain <small>max 1</small></td><td class="ab">abstain <small>max 2</small></td><td class="ok">258&#8239;180 <small>3 votes</small> &#10003;</td></tr><tr><th>C18</th><td class="ref">62&#8239;480</td><td class="ok">62&#8239;480 <small>3 votes</small> &#10003;</td><td class="ok">62&#8239;480 <small>4 votes</small> &#10003;</td><td class="ok">62&#8239;480 <small>2 votes</small> &#10003;</td></tr><tr><th>C19</th><td class="ref">1&#8239;990</td><td class="ab">abstain <small>max 1</small></td><td class="ok">1&#8239;990 <small>3 votes</small> &#10003;</td><td class="ok">1&#8239;990 <small>2 votes</small> &#10003;</td></tr>
+     <tr class="sum"><th colspan="2">right / wrong / no answer, of 20</th><td class="tot">15 / 1 / 4</td><td class="tot">14 / 1 / 5</td><td class="tot">20 / 0 / 0</td></tr>
+     <tr class="sum2"><th colspan="2">configuration table line</th><td>4</td><td>7</td><td>5</td></tr>
+    </tbody>
+   </table>
+   <p class="src">TD&nbsp;2 quorums: reports/td2-vote-decisions.jsonl (20/20 decisions recomputed here and identical) &middot; quorum of the day: kit-td1/traces-td1.csv + td3/traces-day-model.csv (replay) &middot; totals: td3/configuration-table.csv lines 4, 5, 7</p>
+   <h2>The abstentions</h2>
+   <ul>
+    <li>TD&nbsp;2 panel abstains on 4 questions, 3-of-5 on 5: no value reaches k. On <b>every</b> abstention, 120b had proposed the reference value: the vote did not lack the answer, it lacked agreement.</li>
+    <li>An abstention shows no figure: the question goes to an analyst (5 USD in our use case), never an invented value.</li>
+    <li>3-of-5 is not safer than 2-of-3 here: it loses C02 and C08, gains C19 and keeps C09 wrong. With the day model, ling joins 120b where 20b is wrong (C02, C08, C11) and is outvoted where it is wrong (C18, C19): 20 / 0 / 0, <b>on this batch</b>, with a panel chosen after seeing the results.</li>
+    <li>One HTTP&nbsp;429 is enough to move a decision: with qwen's refused first attempt kept, C16 becomes an abstention (reports/td2.md &sect;1.4).</li>
+   </ul>
+  </div>
+  <div class="side">
+   <div class="case">
+    <h2>The wrong consensus: C09 <span class="tag">real, our batch</span></h2>
+    <p>Revenue of the customers aged exactly 25 on 2026-09-26. Reference <b>487&#8239;980</b> (SQL on <code>boutique.sqlite</code>, confirmed by a pure-Python recomputation).</p>
+    <p><b>north, qwen, dots all return 0</b>; 120b and 20b return 487&#8239;980. The TD&nbsp;2 panel elects 0 with 2 votes; the 3-of-5 quorum elects 0 with 3 votes. A bigger quorum made the wrong value stronger.</p>
+    <p><b>Three different faults, one value:</b></p>
+    <ul>
+     <li>north: <code>CAST(SUBSTR(birth_date,1,4)) - ... = 25</code> &rarr; a birth year, never 25;</li>
+     <li>qwen: month-day window <code>md &ge; X AND md &lt; X</code> (empty), on the order date;</li>
+     <li>dots: birth on 2001-09-26 <i>and</i> an order on 2026-09-26: none.</li>
+    </ul>
+    <p>Each keeps 0 rows, and <code>COALESCE(SUM(...), 0)</code> gives 0. A vote counts identical <i>values</i>, not identical reasoning.</p>
+    <h3>What would have detected it</h3>
+    <ol>
+     <li><b>Guard on 0</b>: a 0 on an age question triggers a <code>COUNT(*)</code> of the target population: <b>6 customers, 33 orders</b>, so the 0 is rejected. Deterministic, no LLM, 0 token.</li>
+     <li><b>Independent recomputation</b> of the age window in Python from the CSV files: 487&#8239;980.</li>
+     <li>Not a guarantee: the day panel gets C09 right (3 votes), but no quorum bounds the error (C10: north and dots also share 0).</li>
+    </ol>
+    <p class="src">reports/td2.md &sect;2.1&ndash;2.4 &middot; kit-td1/pair_b_wrong_consensus.py &rarr; reports/evidence/td2-pair-b-output.txt (delta query, 6 customers, 33 orders) &middot; supplied cases kept apart: DEMO-SQL-C11 (historical real), DEMO-VOTE (synthetic)</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="slide">
+ <header><span class="num">3</span><h1>The recommended configuration for a figure shown to a customer</h1>
+  <p class="sub">Partner brands ask sales questions in a portal; the assistant writes the SQL, runs it, and the figure is shown to the partner as it is. Nobody reads it first.</p></header>
+ <div class="grid g3">
+  <div>
+   <div class="pair">
+    <div class="box err"><small>cost of an error</small><b>50 USD</b><span>wrong figure shown: ticket, 30&nbsp;min of an analyst at 60&nbsp;USD/h, correction and a 20&nbsp;USD gesture</span></div>
+    <div class="box abs"><small>cost of an abstention</small><b>5 USD</b><span>no figure: an analyst runs the query, 5&nbsp;min at 60&nbsp;USD/h</span></div>
+   </div>
+   <p class="assume">Our assumptions, not measurements (td3/decision.md &sect;2). An error costs 10 abstentions.</p>
+   <div class="reco">
+    <small>recommended &middot; configuration table line 2</small>
+    <b>openai/gpt-oss-120b alone (Groq) + a deterministic check before display</b>
+   </div>
+   <h2>The routing rule for this use</h2>
+   <ol class="rule">
+    <li>Every family (F1, F2, F2b, F3, combined) &rarr; <b>gpt-oss-120b</b>.</li>
+    <li><b>Check</b>, no LLM, 0 token: <b>guard on 0</b> (a 0 needs an empty <code>COUNT(*)</code> of the target population: blocks C09, C10) and, on age questions, the age window <b>recomputed in Python</b> from the CSV files; values differ &rarr; rejected.</li>
+    <li>Rejected figure or 120b unavailable &rarr; <b>abstention</b>: an analyst answers (5&nbsp;USD). No fallback model.</li>
+   </ol>
+   <p class="small">On this batch the check rejects nothing (120b 20 of 20 right), so line 2 is unchanged. The TD&nbsp;2 rule (line 6b) has no error but 3 abstentions (C10, C15, C17) and N/A calls: not chosen.</p>
+   <p class="src">td3/decision.md &sect;1, &sect;2, &sect;4 &middot; check: reports/td2.md &sect;2.4</p>
+  </div>
+  <div>
+   <h2>Cost per question, USD excl. tax <small>(right / wrong / no answer of 20)</small></h2>
+   <table class="cost">
+    <thead><tr><th class="l">configuration (table line)</th><th>R/W/N</th><th class="r">API equivalent<br><small>calls, prices 2026-12-02</small></th><th class="r">real spend<br><small>free plans</small></th><th class="r">errors + abst.<br><small>W/20&times;50 + N/20&times;5</small></th><th class="r">total</th></tr></thead>
+    <tbody><tr class="chosen"><th class="l">2. <b>gpt-oss-120b alone + check</b></th><td class="n">20/0/0</td><td class="r">0.00037835</td><td class="r">0</td><td class="r">0.00</td><td class="r"><b>0.00037835</b></td></tr><tr class=""><th class="l">1. gpt-oss-20b alone</th><td class="n">17/3/0</td><td class="r">0.00020013</td><td class="r">0</td><td class="r">7.50</td><td class="r"><b>7.50020013</b></td></tr><tr class=""><th class="l">5. 2-of-3 of the day (120b, 20b, ling)</th><td class="n">20/0/0</td><td class="r">N/A <small>coverage 40/60, known subtotal 0.00057848</small></td><td class="r">0</td><td class="r">0.00</td><td class="r">N/A</td></tr><tr class=""><th class="l">6b. TD&nbsp;2 routing rule, customer figure</th><td class="n">17/0/3</td><td class="r">N/A <small>coverage 42/64, known subtotal 0.00130050</small></td><td class="r">0</td><td class="r">0.75</td><td class="r">N/A</td></tr><tr class=""><th class="l">4. 2-of-3 of TD&nbsp;2 (120b, north, qwen)</th><td class="n">15/1/4</td><td class="r">N/A <small>coverage 40/60, known subtotal 0.00143447</small></td><td class="r">0</td><td class="r">3.50</td><td class="r">N/A</td></tr><tr class=""><th class="l">7. 3-of-5 of the five TD&nbsp;1 models</th><td class="n">14/1/5</td><td class="r">N/A <small>coverage 60/100, known subtotal 0.00163460</small></td><td class="r">0</td><td class="r">3.75</td><td class="r">N/A</td></tr><tr class=""><th class="l">3. day model alone (replay)</th><td class="n">18/2/0</td><td class="r">N/A <small>coverage 0/20</small></td><td class="r">0</td><td class="r">5.00</td><td class="r">N/A</td></tr></tbody>
+   </table>
+   <p class="src">td3/configuration-table.csv (<code>api_equivalent_per_question_usd_ex_tax</code>, <code>actual_spend_usd_ex_tax</code>) &middot; td3/decision-costs.csv (<code>python td3/decision_costs.py</code>) &middot; real spend 0: Groq Free plan without billing, OpenRouter <code>cost_native</code> = 0. A known subtotal is not a cost.</p>
+   <div class="pair">
+    <div class="box">
+     <small>tipping point &middot; 20b alone vs 120b alone, E moves</small>
+     <code>0.00020013 + 3/20&times;E = 0.00037835</code>
+     <b>E* = 0.00119 USD per error</b>
+     <span>Our E = 50 USD, about 42,081 times E*: the errors decide, not the tokens.</span>
+    </div>
+    <div class="box">
+     <small>uncertainty &middot; Wilson 95&nbsp;%, n = 20</small>
+     <code>120b: 0 of 20 wrong &rarr; 0% to 16.1%</code>
+     <b>at 16.1%: 0.161&times;50 = 8.06 USD/question</b>
+     <span>more than 20b alone at its observed rate (7.5002); intervals overlap (20b 5.2% to 36.0%). So 120b holds only <i>with</i> the check.</span>
+    </div>
+   </div>
+   <p class="small">Calls only, for 48,000 requests a year (kit-td1/methode-cout-en.md): 48,000 &times; 0.00037835 &asymp; <b>18 USD a year</b> of API equivalent, TD&nbsp;1 tokens at the prices of the day. Analyst time comes on top, not measured.</p>
+   <p class="src"><code>python td3/analysis.py</code> &rarr; td3/analysis.md (tipping point, interval, upper bound)</p>
+  </div>
+  <div class="side limits">
+   <h2>What our work does not cover</h2>
+   <ul>
+    <li><b>20 questions, one run, temperature 0.</b> &laquo;0 of 20&raquo; is an observation of this batch: no general error rate, no permanent ranking, no error bound guaranteed by a quorum (C09: 2-of-3 and 3-of-5 both elect 0).</li>
+    <li><b>Not real traffic.</b> One database, one schema, one prompt; five small families (F2b = 1 question); many age variants of one filter. References exist only on this bench.</li>
+    <li><b>Day model = replay</b> of 2026-09-25: counters of that run, not consumption of the day; no paid route, so lines 3 and 5 are N/A.</li>
+    <li><b>50 and 5 USD are assumptions.</b> Loss of trust and the partner's wait are not counted.</li>
+    <li><b>The check has limits:</b> it catches 0 and age windows; a wrong non-zero figure on a period or product question would pass.</li>
+    <li><b>One model, one provider.</b> If 120b is withdrawn, every question goes to an analyst (modified case, step 5).</li>
+    <li><b>Real spend 0 only because of free plans.</b> A company pays the API equivalent; caching, discounts and human work are outside it.</li>
+    <li><b>Simulator assumptions</b> (TD&nbsp;2 routing outputs, <i>synthetic</i>): availability simulated, Groq reset 15&nbsp;min, paid 120b = a fictional 1,000&nbsp;in / 500&nbsp;out envelope (0.00045&nbsp;USD/request, old price), cohere's 50 requests/day not modelled.</li>
+    <li><b>Not covered:</b> the payout use (needs a human review). In production, with no reference: each week, draw answers from real traffic, verify them by exact query or by a person, report the rate with its 95&nbsp;% interval.</li>
+   </ul>
+   <p class="src">td3/analysis.md &sect;limits &middot; td3/decision.md &sect;5 &middot; reports/td2.md &sect;3.3, &sect;3.5</p>
+  </div>
+ </div>
+</section>
+<footer class="deck">Generated by <code>python td3/build_slides.py</code> from the traces and the TD&nbsp;3 tables; do not edit by hand.
+Cost of an error 50 USD and of an abstention 5 USD read from td3/decision_costs.py.
+Natures: real = TD&nbsp;1 traces of 2026-10-21; replay = day model, run of 2026-09-25; synthetic = TD&nbsp;2 routing simulator outputs and DEMO-VOTE.</footer>
+</body>
+</html>
