@@ -1,27 +1,27 @@
 # TD 3 - Step 3 (pair C): the analysis
 
-Every figure below is printed by one command, from the root of the repository, with no
-network call:
+All the figures in this file come out of one script, run from the root of the repo (no key,
+no network):
 
 ```
 python td3/analysis.py
 ```
 
-The script reads `kit-td1/traces-td1.csv` (real TD 1 traces), `td3/traces-day-model.csv`
-(replayed traces of the day model) and `td3/day-prices.csv` (prices of 2026-12-02, Groq
-console). It recomputes the outcomes and the call costs it uses, so they can be checked
-against the configuration table of pair A and the decision of pair B.
+It reads the TD 1 traces (`kit-td1/traces-td1.csv`), the replayed traces of the day model
+(`td3/traces-day-model.csv`) and the prices of the day (`td3/day-prices.csv`, Groq console,
+2026-12-02). We recompute the outcomes and the call costs ourselves instead of copying them,
+so this also works as a check of the table of pair A.
 
-Use case taken from `td3/decision.md`: **figure shown to the customer**, cost of an error
-E = 200 USD, cost of an abstention A = 2 USD (a person answers by hand). If pair B changes
-these two figures, change `USE_CASE_ERROR_USD` and `USE_CASE_ABSTENTION_USD` in
-`td3/analysis.py` and re-run.
+We use the use case of pair B (`td3/decision.md`): a **figure shown to a customer**, with
+**50 USD per error** and **5 USD per abstention**. Both amounts are their assumptions, see
+section 2 of `decision.md`. If they change, update the two constants at the top of
+`td3/analysis.py` and run it again.
 
-## Inputs: the configuration table of pair A
+## What we start from
 
-The figures below are read in `td3/configuration-table.csv` (pair A, rebuilt by
-`python td3/build_configuration_table.py`). `td3/analysis.py` recomputes lines 1 to 5
-independently from the traces and finds the same values (tokens, costs, outcomes).
+The table of pair A is `td3/configuration-table.csv` (rebuilt with
+`python td3/build_configuration_table.py`). Our script gets exactly the same tokens, costs and
+outcomes on lines 1 to 5.
 
 | Line | Configuration | Calls per question (USD, prices of the day) | Right | Wrong | No answer |
 |---|---|---:|---:|---:|---:|
@@ -34,22 +34,18 @@ independently from the traces and finds the same values (tokens, costs, outcomes
 | 6b | routing rule, figure shown to a customer | N/A, coverage 42/64, known subtotal 0.026010 USD | 17 of 20 | 0 of 20 | 3 of 20 |
 | 7 | 3-of-5 of the five TD 1 models | N/A, coverage 60/100, known subtotal 0.032692 USD | 14 of 20 | 1 of 20 (C09) | 5 of 20 |
 
-Line 1: 12,814 input and 5,067 output tokens, at 0.17 / 0.36 USD per million, total
-0.004003 USD over 20 questions. Line 2: 12,814 input and 4,702 output tokens, at 0.33 / 0.71
-USD per million, total 0.007567 USD. Line 4 matches `reports/td2-vote-decisions.jsonl`
-(15 right, 1 wrong, 4 with no answer).
+For the record: line 1 is 12,814 input + 5,067 output tokens at 0.17 / 0.36 USD per million,
+so 0.004003 USD for the 20 questions. Line 2 is 12,814 + 4,702 tokens at 0.33 / 0.71, so
+0.007567 USD. Our line 4 gives 15 / 1 / 4, same as `reports/td2-vote-decisions.jsonl`.
 
 ## The tipping point
 
-**Configurations**: line 1, `gpt-oss-20b` alone, and line 2, `gpt-oss-120b` alone. They are
-the only two lines whose call cost is fully known (coverage 20/20). Lines 3, 4 and 5 call a
-model with no paid route of the exact same model, so their total is N/A and no tipping point
-on the price can be written for them.
+We compare **line 1 (20b alone)** and **line 2 (120b alone)**. They are the only two lines
+where we know the full cost of the calls. Every other line calls at least one free model with
+no paid route, so its total is N/A and we can't put it in an equation on cost.
 
-**Number that moves**: E, the cost of one wrong answer. The prices of the day and the
-frequencies stay fixed. Neither line has questions with no answer, so A does not enter.
-
-**Equation** (equal total costs per question):
+The number we let move is **E, the cost of one error**. Prices and frequencies stay as
+measured. Neither line has an abstention, so the 5 USD of an abstention drops out.
 
 ```
 0.00020013 + 3/20 x E = 0.00037835 + 0/20 x E
@@ -57,72 +53,70 @@ frequencies stay fixed. Neither line has questions with no answer, so A does not
 E* = 0.00017823 x 20 / 3 = 0.00119 USD per error
 ```
 
-**Reading**: under 0.00119 USD per error, `gpt-oss-20b` alone is cheaper; above it,
-`gpt-oss-120b` alone is cheaper. Our use case costs 200 USD per error, about 168,000 times
-the tipping point: on this batch, the error term decides, not the price of the calls.
+So if an error costs less than 0.00119 USD, 20b alone is the cheaper option. Above that, 120b
+alone wins. In our use case an error costs 50 USD, roughly 42,000 times more than E*, so we
+are very far on the 120b side. Basically the price of the tokens doesn't matter here, the
+errors do. Pair B gets the same threshold in `decision.md` ("about 0.0012 USD").
 
-Second view, with E = 200 USD fixed and the price of the 120b calls moving: `gpt-oss-120b`
-alone stays cheaper than `gpt-oss-20b` alone while its calls cost less than
-0.00020013 + 3/20 x 200 = 30.0002 USD per question, which is about 79,000 times the price of
-the day.
+Two other ways to look at it, with E = 50 USD fixed:
 
-Third view, with E = 200 USD fixed and the frequency of wrong answers of `gpt-oss-20b`
-moving: `gpt-oss-20b` alone would be cheaper only below 0.00017823 / 200 = 0.00000089 wrong
-answers per question (about 1 in 1.1 million). Measured: 3 of 20.
+- If the price of the 120b calls moves: 120b alone stays cheaper as long as its calls cost
+  less than 0.00020013 + 3/20 x 50 = 7.5002 USD per question. Today it's 0.00037835, so the
+  price would have to go up about 20,000 times.
+- If the error rate of 20b moves: 20b alone would only be worth it below
+  0.00017823 / 50 = 0.0000036 wrong answers per question, about 1 in 280,000. We measured 3 of 20.
 
 ## The uncertainty
 
-The decision uses the frequency of wrong answers of the recommended configuration: 0 of 20
-for `gpt-oss-120b` alone, and also 0 of 20 for the 2-of-3 quorum of the day (line 5) and the
-customer routing rule (line 6b), the candidates for a figure shown to a customer. A frequency
-over twenty questions is not the true rate. Wilson 95 % interval, n = 20, z = 1.96:
+The recommended configuration (line 2, 120b + deterministic check) got **0 wrong answers out
+of 20**. That doesn't mean 120b never makes mistakes, it means we didn't see one on these 20
+questions. Wilson 95 % interval, n = 20, z = 1.96:
 
 | Configuration | Wrong | Observed | 95 % interval |
 |---|---:|---:|---|
-| `gpt-oss-120b` alone (line 2), quorum of the day (line 5), routing rules (lines 6a, 6b) | 0 of 20 | 0 % | 0 % to 16.1 % |
-| quorums of TD 2 (line 4) and 3-of-5 (line 7) | 1 of 20 | 5 % | 0.9 % to 23.6 % |
+| 120b alone (line 2), quorum of the day (line 5), routing rules (6a, 6b) | 0 of 20 | 0 % | 0 % to 16.1 % |
+| TD 2 quorum (line 4), 3-of-5 (line 7) | 1 of 20 | 5 % | 0.9 % to 23.6 % |
 | day model alone (line 3) | 2 of 20 | 10 % | 2.8 % to 30.1 % |
-| `gpt-oss-20b` alone (line 1) | 3 of 20 | 15 % | 5.2 % to 36.0 % |
+| 20b alone (line 1) | 3 of 20 | 15 % | 5.2 % to 36.0 % |
 
-Zero wrong answers is written "0 % to 16.1 %", not "no error". The rule of three gives the
-same order: with 0 wrong answers on n = 20, the real rate can reach about 3 / 20 = 15 %.
-Writing "below 1 %" would need about 300 verified questions with no wrong answer
-(Lecture 3, slide 60).
+So we write "0 % to 16.1 %", not "no error". The rule of three says about the same: 0 errors
+on 20 questions means the real rate could still be around 3 / 20 = 15 %. To be able to say
+"below 1 %" we'd need around 300 checked questions without a single error (Lecture 3,
+slide 60).
 
-**The decision read again at the upper bound.** At 16.1 % wrong answers, the error part of
-`gpt-oss-120b` alone is 0.161 x 200 = 32.2 USD per question, and its total is
-0.00037835 + 32.2 = 32.23 USD per question, against 0.000378 USD at the observed rate.
-At that bound it costs more than `gpt-oss-20b` alone at its observed rate (30.0002 USD per
-question). The two intervals overlap (0 % to 16.1 % against 5.2 % to 36.0 %): twenty
-questions do not prove that one model is wrong less often than the other in general.
+**What happens to the decision at the upper bound.** If 120b were actually wrong 16.1 % of the
+time, its errors would cost 0.161 x 50 = 8.06 USD per question, plus 0.00037835 for the calls.
+That's more than 20b alone at its observed rate (7.5002 USD per question). And the two
+intervals overlap (0 % to 16.1 % for 120b, 5.2 % to 36.0 % for 20b), so honestly 20 questions
+are not enough to prove that 120b is wrong less often than 20b in general.
 
-What holds at both ends of the interval: the calls cost less than 0.0004 USD per question
-and the possible errors cost up to 32 USD per question. The recommendation therefore cannot
-rest on one model alone. It holds only with a check that catches a wrong figure before the
-customer sees it: the quorum, or the deterministic check of the routing rule (reference
-query re-executed on age questions), as `td3/decision.md` requires for a figure shown to a
-customer.
+What does hold whatever the real rate is: the calls cost less than 0.0004 USD per question,
+while the errors could cost up to about 8 USD per question. That's why pair B doesn't
+recommend 120b on its own but **120b with a deterministic check** before the figure is shown
+(guard on 0 and recomputation of the age window, `decision.md` section 4). A figure the check
+rejects becomes an abstention at 5 USD instead of an error at 50 USD. On this batch the check
+rejects nothing, so the figures of line 2 stay the same, but it is what protects us if the
+real error rate is closer to the top of the interval.
 
 ## The limits
 
-- The twenty questions are not independent and are not drawn from real traffic: they share
-  one database, one schema and one prompt template, and they are grouped in five families (period,
-  age on a date, age at the order, product list, combined). Several questions are variants
-  of the same age filter (C02, C08 to C11, C15 to C19).
-- The reference values exist only on this test bench (`kit-td1/reference-td1.csv`). In
-  production a new question has no reference: the right / wrong counts cannot be measured
-  there, only agreement between models or a deterministic check. The control we propose in
-  production: each week, draw answers at random from the real traffic, verify them with an
-  exact query or by a person, count the wrong answers per model version and report the rate
-  with its 95 % interval (Lecture 3, slide 61).
-- The lines of the day model are replayed (`nature = replay`, run of 2026-09-25): their
-  tokens are the counters of that run, not a consumption of the day.
-- Twenty questions give no general error rate, no permanent ranking of the models and no
-  error bound guaranteed by a quorum: on C09 two members of the TD 2 panel agreed on the
-  same wrong value (0).
-- The cost of an error (200 USD) and of an abstention (2 USD) are assumptions of the
-  exercise, not figures given by a business.
-- The configurations with a free model (lines 3, 4, 5) have no API-equivalent total: their
-  known subtotal is not the cost of the configuration and is not projected over a year.
-- The tipping point compares two single models only; the quorums cannot be placed on it
-  while their call cost is N/A.
+- **The 20 questions are not independent and don't come from real traffic.** They all use the
+  same database, the same schema and the same prompt template, and they are built in five
+  families (period, age on a date, age at the order, product list, combined). A lot of them
+  are variations of the same age filter (C02, C08 to C11, C15 to C19).
+- **The reference values only exist on this test bench** (`kit-td1/reference-td1.csv`). In
+  production a new question has no reference, so we can't count right and wrong answers
+  directly, only see if models agree or if a deterministic check passes. What we would do in
+  production: every week, pick answers at random from the real traffic, check them with an
+  exact query or by a person, count the errors per model version and report the rate with its
+  95 % interval (Lecture 3, slide 61).
+- **The day model lines are a replay** (`nature = replay`, run of 2026-09-25). Their tokens are
+  the counters of that run, not something consumed today.
+- **20 questions don't give a general error rate**, a permanent ranking of the models or an
+  error bound guaranteed by a quorum. On C09 two members of the TD 2 panel agreed on the same
+  wrong value (0), so a quorum can be wrong together.
+- **50 USD and 5 USD are assumptions** of pair B, not figures from a real business.
+- **Lines 3 to 7 have no complete cost.** Their known subtotal leaves out the free models, so
+  it is not the cost of the configuration and shouldn't be projected over a year.
+- **The tipping point only compares two single models.** We can't place the quorums on it as
+  long as their call cost is N/A.

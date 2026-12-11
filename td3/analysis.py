@@ -31,8 +31,8 @@ Z = 1.96
 
 # Use case of td3/decision.md (pair B). Keep these two figures equal to the decision.
 USE_CASE = "figure shown to the customer"
-USE_CASE_ERROR_USD = 200.0       # cost of one wrong figure shown to a customer
-USE_CASE_ABSTENTION_USD = 2.0    # a person answers by hand
+USE_CASE_ERROR_USD = 50.0        # td3/decision.md section 2: analyst ticket + commercial gesture
+USE_CASE_ABSTENTION_USD = 5.0    # td3/decision.md section 2: analyst runs the query by hand
 
 M120 = "openai/gpt-oss-120b"
 M20 = "openai/gpt-oss-20b"
